@@ -8,6 +8,7 @@ tables are defined in :data:`TRANSLITERATION_TABLES`.
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 from turkicnlp.scripts import Script
@@ -43,6 +44,11 @@ class Transliterator:
         "\ue00c": "ö", "\ue00d": "Ö",    # Crimean Tatar ё after a consonant
         "\ue00e": "ü", "\ue00f": "Ü",    # Crimean Tatar ю after a consonant
         "\ue010": "ýe", "\ue011": "Ýe",  # Turkmen е -> ýe
+        "\ue012": "тс", "\ue013": "Тс", "\ue015": "ТС",  # Uzbek ts outside loans
+        "\ue016": "ье", "\ue017": "Ье", "\ue019": "ЬЕ",  # Uzbek ye after consonants
+        "\ue01a": "ъе", "\ue01b": "Ъе", "\ue01d": "ЪЕ",  # Uzbek prefix + ye
+        "\ue01e": "ъю", "\ue01f": "Ъю", "\ue021": "ЪЮ",  # Uzbek prefix + yu
+        "\ue027": "YE",  # Uzbek uppercase Cyrillic ъе -> Latin
     }
     # Uppercase placeholders (odd code points) - used for all-caps detection.
     _PUA_UPPER = frozenset(ch for ch in _PUA_OUT if ord(ch) % 2 == 1)
@@ -140,6 +146,7 @@ class Transliterator:
         if key in {("uzb", L, C), ("tat", L, C)}:
             if self.lang == "uzb":
                 text = self._normalize_uzb_apostrophes(text)
+                text = self._uzb_latn_pre(text)
             text = self._latn_e_pre(text, ye=True)
         elif key == ("uzb", L, T):
             text = self._normalize_uzb_apostrophes(text)
@@ -149,6 +156,8 @@ class Transliterator:
             text = self._tat_cyrl_pre(text)
         elif key in {("uzb", C, L), ("uzb", C, T)}:
             # Uzbek: е word-initially / after a vowel or sign -> ye
+            if key == ("uzb", C, L):
+                text = self._uzb_cyrl_pre(text)
             text = self._cyrl_ye_pre(text, "", "", self._UZB_YE_PREV)
         elif key == ("tuk", C, L):
             # Turkmen: е word-initially / after a vowel or sign -> ýe
@@ -270,6 +279,17 @@ class Transliterator:
         i = 0
         n = len(text)
         while i < n:
+            if (
+                self.lang == "uzb"
+                and self.source == Script.LATIN
+                and self.target == Script.CYRILLIC
+                and text.startswith("\ue024", i)
+            ):
+                end = text.find("\ue025", i + 1)
+                if end >= 0:
+                    result.append(text[i + 1 : end])
+                    i = end + 1
+                    continue
             for length in range(min(4, n - i), 0, -1):
                 chunk = text[i : i + length]
                 if chunk in fmap:
@@ -290,6 +310,112 @@ class Transliterator:
                     result.append(ch)
                 i += 1
         return "".join(result)
+
+    @staticmethod
+    def _uzb_latn_pre(text: str) -> str:
+        """Protect Uzbek Latin sequences whose Cyrillic form depends on context."""
+        roman = re.compile(r"(?<!\w)[ivxlcdm]{2,}(?!\w)", re.IGNORECASE)
+        roman_before_word = re.compile(
+            r"(?<!\w)[ivxlcdm](?=\s+(?:asr|jahon)\w*\b)", re.IGNORECASE
+        )
+        text = roman.sub(lambda m: "\ue024" + m.group() + "\ue025", text)
+        text = roman_before_word.sub(lambda m: "\ue024" + m.group() + "\ue025", text)
+
+        out: list[str] = []
+        i = 0
+        while i < len(text):
+            if text.startswith("\ue024", i):
+                end = text.find("\ue025", i + 1)
+                if end >= 0:
+                    out.append(text[i : end + 1])
+                    i = end + 1
+                    continue
+            pair = text[i : i + 2]
+            lower_pair = pair.lower()
+            if lower_pair == "ts":
+                following = text[i + 2 :].lower()
+                at_start = (
+                    i == 0
+                    or (
+                        not text[i - 1].isalpha()
+                        and not (
+                            text[i - 1] in Transliterator._APOSTROPHES
+                            and i > 1
+                            and text[i - 2].isalpha()
+                        )
+                    )
+                )
+                loan_sequence = following.startswith("e") or (
+                    following.startswith("i")
+                    and len(following) > 1
+                    and (
+                        following[1] in "aeiou"
+                        or (
+                            following[1] == "y"
+                            and len(following) > 2
+                            and following[2] in "aeiou"
+                        )
+                    )
+                )
+                if not at_start and not loan_sequence:
+                    marker = (
+                        "\ue015" if pair.isupper()
+                        else "\ue013" if pair[0].isupper()
+                        else "\ue012"
+                    )
+                    out.append(marker)
+                    i += 2
+                    continue
+            if lower_pair in {"ye", "yu"} and i > 0 and text[i - 1].isalpha():
+                previous = text[i - 1]
+                if previous not in Transliterator._LAT_VOWELS and previous not in "yY":
+                    start = i - 1
+                    while start > 0 and text[start - 1].isalpha():
+                        start -= 1
+                    prefix = text[start:i].lower()
+                    hard_prefix = prefix in {"ob", "sub", "in", "ad", "kon"}
+                    if lower_pair == "ye" or prefix == "kon":
+                        if hard_prefix:
+                            markers = (
+                                ("\ue01e", "\ue01f", "\ue021")
+                                if lower_pair == "yu"
+                                else ("\ue01a", "\ue01b", "\ue01d")
+                            )
+                        else:
+                            markers = ("\ue016", "\ue017", "\ue019")
+                        marker = (
+                            markers[2] if pair.isupper()
+                            else markers[1] if pair[0].isupper()
+                            else markers[0]
+                        )
+                        out.append(marker)
+                        i += 2
+                        continue
+            out.append(text[i])
+            i += 1
+        return "".join(out)
+
+    @staticmethod
+    def _uzb_cyrl_pre(text: str) -> str:
+        """Apply Uzbek loanword conventions for ъе and ц before table lookup."""
+        text = (
+            text.replace("ъе", "")
+            .replace("Ъе", "")
+            .replace("ЪЕ", "\ue027")
+        )
+        out: list[str] = []
+        for i, ch in enumerate(text):
+            if ch in "цЦ":
+                previous = text[i - 1] if i > 0 else ""
+                after_consonant = (
+                    previous.isalpha()
+                    and previous not in Transliterator._CYR_VOWELS
+                    and previous not in Transliterator._CYR_SIGNS
+                )
+                if Transliterator._boundary(text, i) or after_consonant:
+                    ch = "с" if ch == "ц" else "С"
+            out.append(ch)
+        return "".join(out)
 
     @staticmethod
     def _normalize_uzb_apostrophes(text: str) -> str:
@@ -875,6 +1001,7 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
         "sh": "ш", "Sh": "Ш", "SH": "Ш",
         "ch": "ч", "Ch": "Ч", "CH": "Ч",
         "ng": "нг", "Ng": "Нг", "NG": "НГ",
+        "ng'": "нғ", "Ng'": "Нғ", "NG'": "НҒ",
         "g'": "ғ", "G'": "Ғ", "o'": "ў", "O'": "Ў",
         "yo": "ё", "Yo": "Ё", "YO": "Ё",
         "yu": "ю", "Yu": "Ю", "YU": "Ю",

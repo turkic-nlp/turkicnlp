@@ -132,6 +132,61 @@ class TestUzbek:
         assert tr("uzb", L, T, "Isʼhoq") == "İshoq"
         assert tr("uzb", C, T, "Исҳоқ") == "İshoq"
 
+    @pytest.mark.parametrize("text,expected", [
+        ("ketsa", "кетса"),
+        ("aytsa", "айтса"),
+        ("ketsin", "кетсин"),
+        ("oʻtsa", "ўтса"),
+        ("politsiya", "полиция"),
+        ("litsey", "лицей"),
+        ("tsex", "цех"),
+    ])
+    def test_latn_to_cyrl_ts_context(self, text: str, expected: str) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("qoʻngʻiroq", "қўнғироқ"),
+        ("boshlangʻich", "бошланғич"),
+        ("yongʻoq", "ёнғоқ"),
+        ("Qorongʻu", "Қоронғу"),
+    ])
+    def test_latn_to_cyrl_ng_before_g_apostrophe(
+        self, text: str, expected: str
+    ) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("obyekt", "объект"),
+        ("subyekt", "субъект"),
+        ("inyeksiya", "инъекция"),
+        ("premyera", "премьера"),
+        ("barelyef", "барельеф"),
+        ("konyunktura", "конъюнктура"),
+        ("OBYEKT", "ОБЪЕКТ"),
+    ])
+    def test_latn_to_cyrl_y_after_consonant(
+        self, text: str, expected: str
+    ) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("XV asr", "XV аср"),
+        ("XXI asrda", "XXI асрда"),
+        ("V asr", "V аср"),
+        ("V. Lenin", "В. Ленин"),
+    ])
+    def test_latn_to_cyrl_roman_numerals(self, text: str, expected: str) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("объект", "obyekt"),
+        ("цирк", "sirk"),
+        ("концерт", "konsert"),
+        ("политсия", "politsiya"),
+    ])
+    def test_cyrl_to_latn_loanword_context(self, text: str, expected: str) -> None:
+        assert tr("uzb", C, L, text) == expected
+
 
 class TestAzerbaijani:
     def test_je_cyrl_to_latn(self) -> None:
