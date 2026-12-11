@@ -49,6 +49,7 @@ class Transliterator:
         "\ue01a": "ъе", "\ue01b": "Ъе", "\ue01d": "ЪЕ",  # Uzbek prefix + ye
         "\ue01e": "ъю", "\ue01f": "Ъю", "\ue021": "ЪЮ",  # Uzbek prefix + yu
         "\ue027": "YE",  # Uzbek uppercase Cyrillic ъе -> Latin
+        "\ue02a": "кция", "\ue02b": "Кция", "\ue02d": "КЦИЯ",  # Uzbek -ksiya
     }
     # Uppercase placeholders (odd code points) - used for all-caps detection.
     _PUA_UPPER = frozenset(ch for ch in _PUA_OUT if ord(ch) % 2 == 1)
@@ -330,6 +331,16 @@ class Transliterator:
                     out.append(text[i : end + 1])
                     i = end + 1
                     continue
+            sequence = text[i : i + 5]
+            if sequence.lower() == "ksiya":
+                marker = (
+                    "\ue02d" if sequence.isupper()
+                    else "\ue02b" if sequence[0].isupper()
+                    else "\ue02a"
+                )
+                out.append(marker)
+                i += 5
+                continue
             pair = text[i : i + 2]
             lower_pair = pair.lower()
             if lower_pair == "ts":
@@ -374,7 +385,7 @@ class Transliterator:
                         start -= 1
                     prefix = text[start:i].lower()
                     hard_prefix = prefix in {"ob", "sub", "in", "ad", "kon"}
-                    if lower_pair == "ye" or prefix == "kon":
+                    if lower_pair == "ye" or hard_prefix:
                         if hard_prefix:
                             markers = (
                                 ("\ue01e", "\ue01f", "\ue021")
