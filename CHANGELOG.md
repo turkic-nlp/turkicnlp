@@ -20,6 +20,11 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 
 ### Changed
 
+- Uzbek Latin defaults to ö, ğ, ş and ç with no orthography option. Transliteration,
+  pipeline lemmas/morphemes, standalone segmentation, decoded SentencePiece text, ASR
+  and translation output use these letters. Pretrained model spelling is adapted internally;
+  `sh` consistently means s + h.
+
 - **Python ≥ 3.10** is required (3.9 is no longer supported).
 - **Field ownership**: each word field has one owner per pipeline (the last processor that provides it); other
   processors' values are kept in `word._provenance`, and FEATS that belong to a different UPOS are dropped. The
@@ -30,7 +35,7 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 - Stanza NER always runs on the toolkit's tokens and spreads token tags over multi-word tokens.
 - Tag mapping: `aor` → `Aspect=Hab|Tense=Pres`; `ind` → `Mood=Ind` on verbs and `PronType=Ind` on pronouns;
   POS tags inside derivations are no longer read as features; ota, otk and klj use the common Turkic mapping.
-- Transliteration: Uzbek `сҳ` ↔ `sʼh`, apostrophe variants, Azerbaijani `ј`, Uyghur case and punctuation,
+- Transliteration: Uzbek `сҳ` ↔ `sh`, apostrophe variants, Azerbaijani `ј`, Uyghur case and punctuation,
   Turkmen `е` → `ýe`, CTS output restricted to the Common Turkic Alphabet, all-caps words.
 - NLLB translation and embeddings share one model in memory and honour `use_gpu`.
 - Glot500: sentences longer than 512 subwords are processed in windows; parse trees are valid (one root, no

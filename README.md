@@ -725,6 +725,20 @@ nlp_ug = turkicnlp.Pipeline("uig", script="Arab")
 doc = nlp_ug("مەن مەكتەپكە باردىم")
 ```
 
+### Uzbek Latin defaults
+
+Uzbek Latin uses **ö, ğ, ş, ç** throughout the toolkit, without an orthography argument.
+For example, Cyrillic `Ўзбекистон шаҳарлари` transliterates to `Özbekiston şaharlari`.
+The sequence `sh` always means separate s + h (`Ishoq` → `Исҳоқ`); use `ş` for ш.
+`ng` and the tutuq apostrophe are unchanged.
+
+Use the same alphabet with `Pipeline("uzb")`, `MorphemeTokenizer(lang="uzb")`, ASR,
+and Uzbek translation output. Existing pretrained models and lexical resources retain their
+training spelling internally; adapters convert input and generated lemmas, morphemes and text
+automatically. Pipeline surface text and character offsets still refer to your original input.
+SentencePiece pieces and IDs retain the model vocabulary spelling; `decode()` returns the new
+letters. Raw ASR `model_text` likewise preserves the model output for inspection.
+
 ### Transliteration
 
 The `Transliterator` class converts text between scripts for any supported language pair:
@@ -740,7 +754,7 @@ print(t.transliterate("Қазақстан Республикасы"))
 
 # Uzbek Latin → Cyrillic
 t = Transliterator("uzb", Script.LATIN, Script.CYRILLIC)
-print(t.transliterate("O'zbekiston Respublikasi"))
+print(t.transliterate("Özbekiston Respublikasi"))
 # → Ўзбекистон Республикаси
 
 # Uyghur Perso-Arabic → Latin (ULY)

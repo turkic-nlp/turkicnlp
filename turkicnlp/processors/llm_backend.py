@@ -521,15 +521,25 @@ class LLMTranslateProcessor(LLMProcessor):
     def process(self, doc: Document) -> Document:
         tgt = str(self.config.get("tgt_lang", "eng"))
         tgt_name = target_language_name(tgt, self.config.get("tgt_script"))
+        from turkicnlp.scripts import uzbek
+
+        uzb_latn = uzbek.is_latin_target(tgt, self.config.get("tgt_script"))
         sents = _sentences(doc)
         requests = [self._messages(doc, text=s.text, target_language=tgt_name) for s in sents]
+        if uzb_latn:
+            # Keep one known backend spelling, then adapt it like NLLB/ASR output.
+            for messages in requests:
+                messages.append({"role": "user", "content": (
+                    "For Uzbek Latin, use o', g', sh and ch in the response. "
+                    "Write separate s + h as s'h (for example, Is'hoq)."
+                )})
         results = self._run(requests, _require_str("translation"))
         failed = 0
         for s, res in zip(sents, results):
             if isinstance(res, LLMError):
                 failed += 1
                 continue
-            s.translation = res
+            s.translation = uzbek.from_model(res) if uzb_latn else res
         doc.translation = " ".join(s.translation for s in sents if s.translation) or None
         self._log(doc, failed)
         return doc

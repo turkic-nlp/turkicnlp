@@ -75,10 +75,10 @@ class TestOldTurkic:
 
 class TestAllCaps:
     @pytest.mark.parametrize("lang,src,tgt,text,expected", [
-        ("uzb", C, L, "ШАҲАР", "SHAHAR"),
-        ("uzb", C, L, "Шаҳар", "Shahar"),
-        ("uzb", C, L, "Ш", "Sh"),
-        ("uzb", C, L, "ЧОЙ ЁКИ ЮЗ", "CHOY YOKI YUZ"),
+        ("uzb", C, L, "ШАҲАР", "ŞAHAR"),
+        ("uzb", C, L, "Шаҳар", "Şahar"),
+        ("uzb", C, L, "Ш", "Ş"),
+        ("uzb", C, L, "ЧОЙ ЁКИ ЮЗ", "ÇOY YOKI YUZ"),
         ("uzb", C, L, "ЕР", "YER"),
         ("kaz", C, L, "ЩУКА", "ŞTŞUKA"),
         ("kaz", C, L, "Щука", "Ştşuka"),
@@ -92,7 +92,8 @@ class TestAllCaps:
         ("aze", C, L, "ЈАХШЫ", "YAXŞI"),
         ("tur", L, T, "İSTANBUL", "İSTANBUL"),
         ("kir", C, T, "ЖИГИТ", "CİGİT"),
-        ("uzb", L, C, "SHAHAR", "ШАҲАР"),
+        ("uzb", L, C, "ŞAHAR", "ШАҲАР"),
+        ("uzb", L, C, "SHAHAR CHOY", "СҲАҲАР ЧОЙ"),  # sh is always s + h
         ("uzb", L, C, "MAS'UL", "МАСЪУЛ"),
         ("kaz", L, C, "ŞTŞUKA", "ЩУКА"),
     ])
@@ -100,7 +101,7 @@ class TestAllCaps:
         assert tr(lang, src, tgt, text) == expected
 
     def test_mixed_sentence(self) -> None:
-        assert tr("uzb", C, L, "ШАҲАР ва Шаҳар") == "SHAHAR va Shahar"
+        assert tr("uzb", C, L, "ШАҲАР ва Шаҳар") == "ŞAHAR va Şahar"
 
 
 # ---------------------------------------------------------------------------
@@ -110,22 +111,23 @@ class TestAllCaps:
 
 class TestUzbek:
     def test_s_h_cyrl_to_latn(self) -> None:
-        assert tr("uzb", C, L, "Исҳоқ") == "Isʼhoq"
-        assert tr("uzb", C, L, "ИСҲОҚ") == "ISʼHOQ"
-        assert tr("uzb", C, L, "шаҳар") == "shahar"
+        # 2026 alphabet: sh is s + h, so no separator is needed
+        assert tr("uzb", C, L, "Исҳоқ") == "Ishoq"
+        assert tr("uzb", C, L, "ИСҲОҚ") == "ISHOQ"
+        assert tr("uzb", C, L, "шаҳар") == "şahar"
 
     @pytest.mark.parametrize("text", ["Isʼhoq", "Is'hoq", "Is’hoq"])
     def test_s_h_latn_to_cyrl(self, text: str) -> None:
         assert tr("uzb", L, C, text) == "Исҳоқ"
 
     def test_s_h_round_trip(self) -> None:
-        for word in ["Исҳоқ", "асҳоб", "шаҳар"]:
+        for word in ["Исҳоқ", "асҳоб", "шаҳар", "Ўзбекистон", "ғўза", "чой", "мўъжиза"]:
             assert tr("uzb", L, C, tr("uzb", C, L, word)) == word
 
     @pytest.mark.parametrize("text,expected", [
         ("qo'ng'iroq", "қўнғироқ"),
         ("qoʻngʻiroq", "қўнғироқ"),
-        ("boshlang'ich", "бошланғич"),
+        ("boşlang'ich", "бошланғич"),
         ("yong'oq", "ёнғоқ"),
         ("Qorong'u", "Қоронғу"),
         ("QO'NG'IROQ", "ҚЎНҒИРОҚ"),
@@ -156,6 +158,77 @@ class TestUzbek:
     def test_latn_to_cts_s_h(self) -> None:
         assert tr("uzb", L, T, "Isʼhoq") == "İshoq"
         assert tr("uzb", C, T, "Исҳоқ") == "İshoq"
+
+    @pytest.mark.parametrize("text,expected", [
+        ("ketsa", "кетса"),
+        ("aytsa", "айтса"),
+        ("ketsin", "кетсин"),
+        ("oʻtsa", "ўтса"),
+        ("politsiya", "полиция"),
+        ("litsey", "лицей"),
+        ("tsex", "цех"),
+    ])
+    def test_latn_to_cyrl_ts_context(self, text: str, expected: str) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("qoʻngʻiroq", "қўнғироқ"),
+        ("boşlangʻich", "бошланғич"),
+        ("qönğiroq", "қўнғироқ"),
+        ("boşlanğich", "бошланғич"),
+        ("yongʻoq", "ёнғоқ"),
+        ("Qorongʻu", "Қоронғу"),
+    ])
+    def test_latn_to_cyrl_ng_before_g_apostrophe(
+        self, text: str, expected: str
+    ) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("obyekt", "объект"),
+        ("subyekt", "субъект"),
+        ("inyeksiya", "инъекция"),
+        ("premyera", "премьера"),
+        ("barelyef", "барельеф"),
+        ("konyunktura", "конъюнктура"),
+        ("OBYEKT", "ОБЪЕКТ"),
+    ])
+    def test_latn_to_cyrl_y_after_consonant(
+        self, text: str, expected: str
+    ) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("XV asr", "XV аср"),
+        ("XXI asrda", "XXI асрда"),
+        ("V asr", "V аср"),
+        ("V. Lenin", "В. Ленин"),
+    ])
+    def test_latn_to_cyrl_roman_numerals(self, text: str, expected: str) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("dil", "дил"),
+        ("Dil bilan", "Дил билан"),
+        ("Men dil örganaman", "Мен дил ўрганаман"),
+        ("mil", "мил"),
+        ("Mix", "Мих"),
+        ("Vi", "Ви"),
+        ("v asr", "в аср"),
+    ])
+    def test_latn_to_cyrl_numeral_letters_in_words(
+        self, text: str, expected: str
+    ) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    @pytest.mark.parametrize("text,expected", [
+        ("объект", "obyekt"),
+        ("цирк", "sirk"),
+        ("концерт", "konsert"),
+        ("политсия", "politsiya"),
+    ])
+    def test_cyrl_to_latn_loanword_context(self, text: str, expected: str) -> None:
+        assert tr("uzb", C, L, text) == expected
 
 
 class TestAzerbaijani:

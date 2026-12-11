@@ -197,8 +197,32 @@ class Pipeline:
     # ------------------------------------------------------------------
     # Script handling
 
+    def _make_bridge(self, source: Script, target: Script):
+        """Converter from the input to the model script (and spelling).
+
+        Uzbek models were trained on 1995 Latin spelling, while TurkicNLP
+        reads and writes the 2026 alphabet: Uzbek input is converted to the
+        1995 spelling (after transliteration when the input is Cyrillic).
+        """
+        if self.lang == "uzb" and target == Script.LATIN:
+            from turkicnlp.scripts.uzbek import ModelBridge
+
+            first = None if source == Script.LATIN else Transliterator(self.lang, source, target)
+            return ModelBridge(source, first)
+        return Transliterator(self.lang, source, target)
+
+    @staticmethod
+    def _reverse_bridge(bridge) -> Optional[Transliterator]:
+        """Converter from the model script back to the input script."""
+        if hasattr(bridge, "reverse"):
+            return bridge.reverse()
+        try:
+            return Transliterator(bridge.lang, bridge.target, bridge.source)
+        except ValueError:
+            return None
+
     def _set_bridge(self, source: Script, target: Script) -> None:
-        self._transliterator = Transliterator(self.lang, source, target)
+        self._transliterator = self._make_bridge(source, target)
         try:
             Transliterator(self.lang, target, source)
             self._transliterate_back_enabled = True
@@ -469,12 +493,17 @@ class Pipeline:
         """Transliterator from the input script to the model script, if needed."""
         if self._transliterator is not None:
             return self._transliterator
+        if self.lang == "uzb" and self._model_script == Script.LATIN and script in (
+            None, Script.LATIN
+        ):
+            # Uzbek Latin -> the pretrained models' spelling
+            return self._make_bridge(Script.LATIN, Script.LATIN)
         if script is None or script == self._model_script:
             return None
         if script not in self._script_config.available:
             return None
         try:
-            return Transliterator(self.lang, script, self._model_script)
+            return self._make_bridge(script, self._model_script)
         except ValueError:
             return None
 
@@ -520,10 +549,7 @@ class Pipeline:
         self._reconcile_feats(doc)
 
         if bridge is not None:
-            try:
-                reverse = Transliterator(self.lang, bridge.target, bridge.source)
-            except ValueError:
-                reverse = None
+            reverse = self._reverse_bridge(bridge)
             if reverse is not None:
                 _restore_original(doc, original_text, reverse)
                 doc.script = str(bridge.source)
@@ -610,7 +636,7 @@ class Pipeline:
         out: list[Document] = []
         for i in range(0, len(texts), batch_size):
             chunk = texts[i:i + batch_size]
-            if self._transliterator is not None or not self._explicit_script:
+            if self._transliterator is not None or not self._explicit_script or self.lang == "uzb":
                 # Script handling is per document.
                 out.extend(self(t) for t in chunk)
                 continue
@@ -797,10 +823,25 @@ def _restore_original(doc: Document, original: str, reverse: Transliterator) -> 
         for w in sent.words:
             if w.lemma:
                 w.lemma = reverse.transliterate(w.lemma)
+            segs = getattr(w, "_morpheme_segments", None)
+            if segs:
+                w._morpheme_segments = [reverse.transliterate(x) for x in segs]  # type: ignore[attr-defined]
+            morphs = getattr(w, "_morphemes", None)
+            if morphs:
+                w._morphemes = [  # type: ignore[attr-defined]
+                    type(m)(reverse.transliterate(m.surface), m.label) for m in morphs
+                ]
         if s_start is not None:
             sent.text = original[s_start:s_end]
         else:
             sent.text = reverse.transliterate(sent.text)
+        if sent.correction is not None:
+            sent.correction = reverse.transliterate(sent.correction)
+        if sent.corrections:
+            sent.corrections = [
+                (reverse.transliterate(old), reverse.transliterate(new))
+                for old, new in sent.corrections
+            ]
         for ent in sent.entities:
             if ent.words and ent.words[0].start_char is not None and ent.words[-1].end_char is not None:
                 ent.start_char = ent.words[0].start_char

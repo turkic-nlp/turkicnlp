@@ -96,12 +96,18 @@ class MorphemeAwareSPTokenizer(Processor):
                 self._segmenter = None
         self._loaded = True
 
-    def _prepare(self, word: str) -> str:
-        """Insert morpheme boundaries exactly as in the training corpus."""
+    def _prepare(self, word: str, *, model_spelling: bool = False) -> str:
+        """Insert morpheme boundaries in the vocabulary's training spelling."""
+        if self.lang == "uzb" and not model_spelling:
+            from turkicnlp.scripts.uzbek import to_model
+
+            word = to_model(word)
         if self._segmenter is None or len(word) <= 1 or not any(c.isalpha() for c in word):
             return word
         try:
-            segs = self._segmenter.segment(word).segments
+            segment = (self._segmenter._segment_model_spelling
+                       if self.lang == "uzb" else self._segmenter.segment)
+            segs = segment(word).segments
         except Exception:  # noqa: BLE001
             return word
         return self._boundary.join(segs) if len(segs) > 1 else word
@@ -119,7 +125,9 @@ class MorphemeAwareSPTokenizer(Processor):
             sp_tokens: list[str] = []
             sp_ids: list[int] = []
             for word in sentence.words:
-                text = self._prepare(word.text)
+                text = self._prepare(
+                    word.text, model_spelling=getattr(doc, "_original_text", None) is not None
+                )
                 tokens = self.sp.encode(text, out_type=str)
                 ids = self.sp.encode(text)
                 sp_tokens.extend(tokens)
@@ -154,7 +162,12 @@ class MorphemeAwareSPTokenizer(Processor):
         text = self.sp.decode(ids)
         # remove inserted morpheme boundaries (SentencePiece decodes "▁" as a space,
         # so with the default boundary morphemes of one word come back space-separated)
-        return text.replace(self._boundary, "") if self._boundary != BOUNDARY else text
+        text = text.replace(self._boundary, "") if self._boundary != BOUNDARY else text
+        if self.lang == "uzb":
+            from turkicnlp.scripts import uzbek
+
+            text = uzbek.from_model(text)  # vocabulary is in 1995 spelling
+        return text
 
     def vocab_size(self) -> int:
         """Return the SP model vocabulary size."""

@@ -286,3 +286,13 @@ def test_standard_loading_and_explicit_dtype(fake_omniasr):
     rec = SpeechRecognizer(lang="kaz", low_memory=False, dtype="float32").load()
     assert not rec._pipeline.preloaded and rec._pipeline.dtype == "torch.float32"
     assert fake_omniasr.load_calls == []
+
+
+def test_uzbek_default_output_uses_new_letters(fake_omniasr):
+    rec = SpeechRecognizer(lang="uzb").load()
+    raw = "O'zbekiston shahar choy g'oz Is'hoq"
+    rec._pipeline.outputs = [raw]
+    result = rec.transcribe({"waveform": _tone(1), "sample_rate": 16000}, return_details=True)
+    assert result.text == "Özbekiston şahar çoy ğoz Ishoq"
+    assert result.segments[0].text == result.text
+    assert result.model_text == raw

@@ -108,6 +108,9 @@ class NLLBTranslateProcessor(Processor):
 
         self._device = select_device(bool(self.config.get("use_gpu", False)))
         self._model = load_nllb_model(load_from, self._device)
+        # NLLB writes Uzbek in the 1995 Latin alphabet; output uses the 2026 one.
+        self._uzbek_latin_in = str(src_lang) == "uzn_Latn"
+        self._uzbek_latin_out = str(tgt_lang) == "uzn_Latn"
         self._forced_bos_token_id = self._tokenizer.convert_tokens_to_ids(str(tgt_lang))
         if self._forced_bos_token_id is None or self._forced_bos_token_id < 0:
             raise ValueError(
@@ -172,7 +175,16 @@ class NLLBTranslateProcessor(Processor):
             texts = [doc.text]
             doc.sentences = [Sentence(text=doc.text)]
 
+        if (getattr(self, "_uzbek_latin_in", False)
+                and getattr(doc, "_original_text", None) is None):
+            from turkicnlp.scripts.uzbek import to_model
+
+            texts = [to_model(t) for t in texts]
         translated = self._translate_texts(texts)
+        if getattr(self, "_uzbek_latin_out", False):
+            from turkicnlp.scripts.uzbek import from_model
+
+            translated = [from_model(t) for t in translated]
         for sentence, text in zip(doc.sentences, translated):
             sentence.translation = text
 

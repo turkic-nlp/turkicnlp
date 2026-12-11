@@ -41,7 +41,7 @@ TITLE_ABBREVIATIONS: frozenset[str] = frozenset(
         "prof.", "dr.", "doç.", "doc.", "dots.", "akad.", "yrd.", "doç.dr.",
         "müh.", "uzm.", "öğr.", "arş.", "alb.", "kpt.", "bşk.", "sn.",
         "st.", "mr.", "mrs.", "ms.", "jr.", "bkz.", "bk.", "örn.", "msl.",
-        "nr.", "no.", "ko'ch.", "ko‘ch.", "koʻch.", "ред.",
+        "nr.", "no.", "ko'ch.", "ko‘ch.", "koʻch.", "köç.", "ред.",
         # Cyrillic script (kaz, kir, tat, bak, uzb-Cyrl, sah, chv, ...)
         "проф.", "др.", "доц.", "акад.", "ген.", "полк.", "пр.", "просп.",
         "пер.", "гр.", "тов.", "см.", "ср.", "табл.", "стр.", "ст.", "обл.",

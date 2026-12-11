@@ -601,7 +601,13 @@ class SpeechRecognizer:
                 if owner != idx:
                     continue
                 raw = (raw or "").strip()
-                text = plan.transliterator.transliterate(raw) if plan.transliterator else raw
+                text = raw
+                if plan.lang == "uzb" and plan.model_script == "Latn":
+                    from turkicnlp.scripts.uzbek import from_model
+
+                    text = from_model(text)
+                if plan.transliterator:
+                    text = plan.transliterator.transliterate(text)
                 segs.append(ASRSegment(round(start, 3), round(end, 3), text))
             model_text = " ".join(
                 (raw or "").strip()

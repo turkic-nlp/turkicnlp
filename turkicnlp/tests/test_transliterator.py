@@ -36,7 +36,7 @@ class TestUzbekTransliteration:
 
     def test_cyrl_to_latn_sentence(self) -> None:
         t = Transliterator("uzb", Script.CYRILLIC, Script.LATIN)
-        assert t.transliterate("Ўзбекистон") == "O'zbekiston"
+        assert t.transliterate("Ўзбекистон") == "Özbekiston"  # 2026 alphabet
 
     def test_latn_to_cyrl(self) -> None:
         t = Transliterator("uzb", Script.LATIN, Script.CYRILLIC)
@@ -48,8 +48,10 @@ class TestUzbekTransliteration:
 
     def test_latn_to_cyrl_digraphs(self) -> None:
         t = Transliterator("uzb", Script.LATIN, Script.CYRILLIC)
-        assert t.transliterate("shaxar") == "шахар"
-        assert t.transliterate("choy") == "чой"
+        assert t.transliterate("şahar") == "шаҳар"  # 2026 alphabet
+        assert t.transliterate("çoy") == "чой"
+        # Unambiguous legacy letters are accepted; sh is always s + h
+        assert t.transliterate("choy shaharda") == "чой сҳаҳарда"
 
     def test_cyrl_to_latn_contextual_e(self) -> None:
         t = Transliterator("uzb", Script.CYRILLIC, Script.LATIN)

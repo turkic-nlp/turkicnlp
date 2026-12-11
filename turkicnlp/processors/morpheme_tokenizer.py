@@ -1342,6 +1342,7 @@ class MorphemeTokenizer:
                 if converted is not None:
                     self._suffix_table, default_script = converted, primary
         self._script = script or default_script
+        self._uzbek_latin = lang == "uzb" and self._script == "Latn"
         self._phon = _Phonology(self._script, lang)
         self._noun_keys, self._verb_keys = _section_keys(lang)
 
@@ -1428,6 +1429,27 @@ class MorphemeTokenizer:
         """
         if not self._loaded:
             raise RuntimeError("Call .load() before .segment()")
+        if not word or not word.strip():
+            return SegmentationResult(word=word, morphemes=[], source="skip")
+        if not self._uzbek_latin:
+            return self._segment_model_spelling(word)
+        # Uzbek Latin: the analysers and suffix tables use 1995 spelling; the
+        # result is given in the 2026 alphabet (oʻ gʻ sh ch -> ö ğ ş ç).
+        from turkicnlp.scripts import uzbek
+
+        res = self._segment_model_spelling(uzbek.to_model(word))
+        return SegmentationResult(
+            word=uzbek.from_model(res.word),
+            morphemes=[Morpheme(uzbek.from_model(m.surface), m.label) for m in res.morphemes],
+            source=res.source,
+        )
+
+    def _segment_model_spelling(self, word: str) -> SegmentationResult:
+        """:meth:`segment` for a word in the spelling of the analysers.
+
+        For Uzbek Latin that is the 1995 alphabet (used by the SentencePiece
+        tokenizer, whose vocabulary was trained on 1995-spelling text).
+        """
         if not word or not word.strip():
             return SegmentationResult(word=word, morphemes=[], source="skip")
         cached = self._cache.get(word)
@@ -1669,9 +1691,16 @@ class MorphemeTokenizer:
         if not self._loaded:
             raise RuntimeError("Call .load() before .process()")
 
+        # A document handed over by the Pipeline is already in the models'
+        # spelling, and the Pipeline restores the input spelling afterwards.
+        segment = (
+            self._segment_model_spelling
+            if getattr(doc, "_original_text", None) is not None
+            else self.segment
+        )
         for sentence in doc.sentences:
             for word in sentence.words:
-                result = self.segment(word.text)
+                result = segment(word.text)
                 word._morphemes = result.morphemes  # type: ignore[attr-defined]
                 word._morpheme_segments = result.segments  # type: ignore[attr-defined]
 
