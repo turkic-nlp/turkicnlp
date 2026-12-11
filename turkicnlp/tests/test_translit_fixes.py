@@ -122,6 +122,31 @@ class TestUzbek:
         for word in ["Исҳоқ", "асҳоб", "шаҳар"]:
             assert tr("uzb", L, C, tr("uzb", C, L, word)) == word
 
+    @pytest.mark.parametrize("text,expected", [
+        ("qo'ng'iroq", "қўнғироқ"),
+        ("qoʻngʻiroq", "қўнғироқ"),
+        ("boshlang'ich", "бошланғич"),
+        ("yong'oq", "ёнғоқ"),
+        ("Qorong'u", "Қоронғу"),
+        ("QO'NG'IROQ", "ҚЎНҒИРОҚ"),
+        ("dengiz", "денгиз"),
+        ("tong", "тонг"),
+    ])
+    def test_n_gh_latn_to_cyrl(self, text: str, expected: str) -> None:
+        assert tr("uzb", L, C, text) == expected
+
+    def test_n_gh_round_trip(self) -> None:
+        for word in ["қўнғироқ", "ёнғоқ", "бошланғич", "денгиз"]:
+            assert tr("uzb", L, C, tr("uzb", C, L, word)) == word
+
+    @pytest.mark.parametrize("text,expected", [
+        ("qo'ng'iroq", "qönğiroq"),
+        ("Qorong'u", "Qoronğu"),
+        ("dengiz", "deñiz"),
+    ])
+    def test_n_gh_latn_to_cts(self, text: str, expected: str) -> None:
+        assert tr("uzb", L, T, text) == expected
+
     @pytest.mark.parametrize("apos", ["'", "‘", "’", "ʻ", "ʼ"])
     def test_latn_to_cts_apostrophe_variants(self, apos: str) -> None:
         assert tr("uzb", L, T, f"o{apos}g{apos}il") == "öğil"

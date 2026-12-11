@@ -871,6 +871,8 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
         "yo'": "йў", "Yo'": "Йў", "YO'": "ЙЎ",
         # s'h / sʼh = с + ҳ (apostrophe variants are normalised to ')
         "s'h": "сҳ", "S'h": "Сҳ", "S'H": "СҲ",
+        # n + g' = н + ғ, not нг + ъ: qo'ng'iroq -> қўнғироқ
+        "ng'": "нғ", "Ng'": "Нғ", "NG'": "НҒ",
         # Digraphs/trigraphs first (greedy match)
         "sh": "ш", "Sh": "Ш", "SH": "Ш",
         "ch": "ч", "Ch": "Ч", "CH": "Ч",
@@ -1199,6 +1201,8 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
         # apostrophe variants (‘ ʻ ’ ʼ) are normalised to ' before lookup
         "s'h": "sh", "S'h": "Sh", "S'H": "SH",
         "yo'": "yö", "Yo'": "Yö", "YO'": "YÖ",
+        # n + g' = n + ğ, not ñ: qo'ng'iroq -> qönğiroq
+        "ng'": "nğ", "Ng'": "Nğ", "NG'": "NĞ",
         "sh": "ş", "Sh": "Ş", "SH": "Ş",
         "ch": "ç", "Ch": "Ç", "CH": "Ç",
         "ng": "ñ", "Ng": "Ñ", "NG": "Ñ",
