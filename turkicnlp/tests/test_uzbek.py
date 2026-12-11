@@ -12,7 +12,7 @@ from turkicnlp.processors.sp_tokenizer import MorphemeAwareSPTokenizer
 from turkicnlp.processors.tokenizer import RegexTokenizer
 from turkicnlp.scripts import Script
 from turkicnlp.scripts.transliterator import Transliterator
-from turkicnlp.scripts.uzbek import from_model, to_model
+from turkicnlp.scripts.uzbek import from_model, normalize, to_model
 
 
 @pytest.mark.parametrize('text', [
@@ -152,3 +152,50 @@ def test_llm_translation_default(monkeypatch, target, raw, expected):
     doc = proc.process(Document(text='Uzbekistan', lang='eng'))
     assert doc.translation == expected
     assert doc.sentences[0].translation == expected
+
+
+# ---------------------------------------------------------------------------
+# normalize: input in the 1995 or the 2026 alphabet
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize('text,expected', [
+    # 1995 spelling, including sh without any other 1995 marker
+    ('Toshkent shahri', 'Toşkent şahri'),
+    ('SHAHAR CHOY', 'ŞAHAR ÇOY'),
+    ("Oʻzbekiston shaharlari", 'Özbekiston şaharlari'),
+    ("tog' va bog'", 'toğ va boğ'),
+    ("'shahar' dedi", "'şahar' dedi"),
+    # s + h: written sʼh, or a known stem in 1995 text
+    ('Isʼhoq shaharda', 'Ishoq şaharda'),
+    ("Ishoq choy o'zbek", 'Ishoq çoy özbek'),
+    ('Mushaf va ashob', 'Mushaf va ashob'),
+    # 2026 spelling is left as it is; its sh is s + h
+    ('Toşkent şahri', 'Toşkent şahri'),
+    ('Ğaybulla Ishoq şaharda', 'Ğaybulla Ishoq şaharda'),
+    # mixed text: a word's own letters decide, otherwise the majority
+    ("O'zbekiston, o'zbek shahri va Ishoq şaharda", "Özbekiston, özbek şahri va Ishoq şaharda"),
+    ("Özbekiston şaharlari va Ishoq", "Özbekiston şaharlari va Ishoq"),
+    # tutuq belgisi and non-Uzbek apostrophes are kept
+    ('maʼlumot, sanʼat', 'maʼlumot, sanʼat'),
+    ("Google's", "Google's"),
+])
+def test_normalize_detects_spelling(text, expected):
+    assert normalize(text) == expected
+
+
+@pytest.mark.parametrize('text', [
+    'Toshkent shahri', 'Toşkent şahri', "Ishoq choy o'zbek", 'SHAHAR CHOY',
+])
+def test_normalize_is_idempotent(text):
+    assert normalize(normalize(text)) == normalize(text)
+
+
+@pytest.mark.parametrize('old,new', [
+    ("Toshkent shahrida choy ichdik", 'Toşkent şahrida çoy içdik'),
+    ("Oʻzbekiston togʻlari", 'Özbekiston toğlari'),
+])
+def test_old_and_new_spelling_agree(old, new):
+    for target in (Script.CYRILLIC, Script.COMMON_TURKIC):
+        tr = Transliterator('uzb', Script.LATIN, target)
+        assert tr.transliterate(old) == tr.transliterate(new)
+    assert to_model(old) == to_model(new)

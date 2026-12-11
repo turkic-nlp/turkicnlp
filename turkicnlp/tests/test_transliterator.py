@@ -50,8 +50,10 @@ class TestUzbekTransliteration:
         t = Transliterator("uzb", Script.LATIN, Script.CYRILLIC)
         assert t.transliterate("şahar") == "шаҳар"  # 2026 alphabet
         assert t.transliterate("çoy") == "чой"
-        # Unambiguous legacy letters are accepted; sh is always s + h
-        assert t.transliterate("choy shaharda") == "чой сҳаҳарда"
+        # 1995 spelling is detected: sh is ш in 1995 text, s + h in 2026 text
+        assert t.transliterate("choy shaharda") == "чой шаҳарда"
+        assert t.transliterate("Toshkent shahri") == "Тошкент шаҳри"
+        assert t.transliterate("Ishoq şaharda") == "Исҳоқ шаҳарда"
 
     def test_cyrl_to_latn_contextual_e(self) -> None:
         t = Transliterator("uzb", Script.CYRILLIC, Script.LATIN)

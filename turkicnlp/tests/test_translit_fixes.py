@@ -93,7 +93,7 @@ class TestAllCaps:
         ("tur", L, T, "İSTANBUL", "İSTANBUL"),
         ("kir", C, T, "ЖИГИТ", "CİGİT"),
         ("uzb", L, C, "ŞAHAR", "ШАҲАР"),
-        ("uzb", L, C, "SHAHAR CHOY", "СҲАҲАР ЧОЙ"),  # sh is always s + h
+        ("uzb", L, C, "SHAHAR CHOY", "ШАҲАР ЧОЙ"),  # 1995 spelling detected
         ("uzb", L, C, "MAS'UL", "МАСЪУЛ"),
         ("kaz", L, C, "ŞTŞUKA", "ЩУКА"),
     ])

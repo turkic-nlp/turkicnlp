@@ -17,7 +17,8 @@ from turkicnlp.scripts import Script
 class Transliterator:
     """Convert text between writing scripts for a given Turkic language.
 
-    Uzbek Latin uses ö, ğ, ş and ç by default; sh means s + h.
+    Uzbek Latin output uses ö, ğ, ş and ç. Latin input may be in the 2026 or
+    the 1995 alphabet; :func:`turkicnlp.scripts.uzbek.normalize` detects which.
     There is no orthography selection.
 
     Args:

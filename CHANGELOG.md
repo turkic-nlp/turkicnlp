@@ -22,8 +22,9 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 
 - Uzbek Latin defaults to ö, ğ, ş and ç with no orthography option. Transliteration,
   pipeline lemmas/morphemes, standalone segmentation, decoded SentencePiece text, ASR
-  and translation output use these letters. Pretrained model spelling is adapted internally;
-  `sh` consistently means s + h.
+  and translation output use these letters. Pretrained model spelling is adapted internally.
+  Input may still be in the 1995 alphabet (oʻ gʻ sh ch): it is detected per text and word,
+  so `shahar` and `şahar` are both read as шаҳар, while 2026-spelled `Ishoq` keeps s + h.
 
 - **Python ≥ 3.10** is required (3.9 is no longer supported).
 - **Field ownership**: each word field has one owner per pipeline (the last processor that provides it); other

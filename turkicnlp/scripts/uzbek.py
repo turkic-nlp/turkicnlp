@@ -1,6 +1,8 @@
 """Internal adapters between Uzbek Latin (ö ğ ş ç) and pretrained model text.
 
-Public input uses the toolkit alphabet, with sh interpreted as s + h.
+Output always uses the 2026 alphabet. Input may be written in either the
+2026 alphabet or the 1995 one (oʻ gʻ sh ch): :func:`normalize` detects the
+spelling and converts 1995 text, so ``shahar`` and ``şahar`` both mean ш.
 Existing models and lexical resources keep their training spelling internally.
 No component exposes an orthography option.
 """
@@ -21,15 +23,74 @@ _WORD_RE = re.compile(f"[^\\W\\d_]+(?:{_APOS_CLASS}[^\\W\\d_]+)*")
 _MODEL_LETTERS = re.compile(f"s{_APOS_CLASS}h|[og]{_APOS_CLASS}|sh|ch", re.IGNORECASE)
 
 
-def normalize(text: str) -> str:
-    """Canonical Unicode for Uzbek Latin text in either orthography.
+# Letters that exist only in the 2026 alphabet.
+_NEW_LETTERS = re.compile("[öÖğĞşŞçÇ]")
+# Spellings that exist only in the 1995 alphabet: oʻ gʻ (any apostrophe
+# variant, not s'h) and ch (Uzbek has no letter c on its own).
+_OLD_MARKS = re.compile(f"[oOgG]{_APOS_CLASS}|[cC][hH]")
+# 1995 sequences converted by normalize: s'h (s + h), oʻ, gʻ, ch, sh.
+_LEGACY = re.compile(f"[sS]{_APOS_CLASS}[hH]|[oOgG]{_APOS_CLASS}|[cC][hH]|[sS][hH]")
+# Word stems in which sh is s + h (Cyrillic сҳ) even in 1995 spelling written
+# without the apostrophe: Ishoq (Исҳоқ), ashob (асҳоб), mushaf, ishol.
+_S_H_STEMS = ("ishoq", "ashob", "mushaf", "ishol")
+# Words for normalize: like _WORD_RE, but a final apostrophe stays in the word
+# so that a word-final gʻ (togʻ, bogʻ) is seen.
+_NORM_WORD_RE = re.compile(f"[^\\W\\d_]+(?:{_APOS_CLASS}[^\\W\\d_]*)*")
 
-    NFC composition (``s`` + combining cedilla -> ``ş``) and the Romanian
-    comma-below letter ``ș`` -> ``ş``, which keyboards often produce for ş.
-    Apostrophes are left as they are.
-    """
+
+def _unicode(text: str) -> str:
+    """NFC composition and the Romanian comma-below ș -> ş."""
     text = unicodedata.normalize("NFC", text)
     return text.replace("ș", "ş").replace("Ș", "Ş")
+
+
+def normalize(text: str) -> str:
+    """Canonical 2026 Uzbek Latin for text in either alphabet.
+
+    Unicode is composed (``s`` + combining cedilla -> ``ş``; the Romanian
+    ``ș`` -> ``ş``). Spellings that only the 1995 alphabet has are converted
+    in every word: ``oʻ gʻ ch`` -> ``ö ğ ç`` and ``sʼh`` -> ``sh`` (s + h).
+
+    ``sh`` is ambiguous (1995 ш, or s + h in 2026), so it is decided per word:
+    ``ş`` if the word has other 1995 spellings, s + h if it has 2026 letters,
+    otherwise by the text as a whole: 1995 unless 2026 letters outnumber 1995
+    spellings. As s + h is rare (Ishoq, ashob), a few known stems keep it in
+    1995 text too. Other apostrophes (tutuq belgisi) are left as they are.
+    """
+    text = _unicode(text)
+    if not ("'" in text or any(a in text for a in APOSTROPHES)
+            or "h" in text or "H" in text):
+        return text
+    new_count = len(_NEW_LETTERS.findall(text))
+    old_count = len(_OLD_MARKS.findall(text))
+    text_is_new = new_count > old_count
+
+    def convert_word(match: re.Match) -> str:
+        word = match.group()
+        if _NEW_LETTERS.search(word):
+            word_is_old = False
+        elif _OLD_MARKS.search(word):
+            word_is_old = True
+        else:
+            word_is_old = not text_is_new
+        keep_s_h = not word_is_old or word.lower().startswith(_S_H_STEMS)
+
+        def replace(m: re.Match) -> str:
+            value = m.group()
+            first = value[0]
+            if len(value) == 3:                      # s + apostrophe + h
+                return value[0] + value[2]
+            if first in "sS":                        # sh
+                if keep_s_h:
+                    return value
+                letter = "ş"
+            else:
+                letter = {"o": "ö", "g": "ğ", "c": "ç"}[first.lower()]
+            return letter.upper() if first.isupper() else letter
+
+        return _LEGACY.sub(replace, word)
+
+    return _NORM_WORD_RE.sub(convert_word, text)
 
 
 def from_model(text: str) -> str:
@@ -45,7 +106,7 @@ def from_model(text: str) -> str:
         letter = {"o": "ö", "g": "ğ", "s": "ş", "c": "ç"}[value[0].lower()]
         return letter.upper() if value[0].isupper() else letter
 
-    return _MODEL_LETTERS.sub(replace, normalize(text))
+    return _MODEL_LETTERS.sub(replace, _unicode(text))
 
 
 def to_model(text: str, apostrophe: str = "'") -> str:

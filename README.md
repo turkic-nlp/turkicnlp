@@ -729,7 +729,10 @@ doc = nlp_ug("مەن مەكتەپكە باردىم")
 
 Uzbek Latin uses **ö, ğ, ş, ç** throughout the toolkit, without an orthography argument.
 For example, Cyrillic `Ўзбекистон шаҳарлари` transliterates to `Özbekiston şaharlari`.
-The sequence `sh` always means separate s + h (`Ishoq` → `Исҳоқ`); use `ş` for ш.
+Input may be in either alphabet: text in the 1995 spelling (`oʻ gʻ sh ch`) is detected and
+converted, so `Toshkent shahri` and `Toşkent şahri` both give `Тошкент шаҳри`. In 2026-spelled
+text, `sh` is separate s + h (`Ishoq` → `Исҳоқ`); `sʼh` is always s + h. When a word gives no
+clue, the rest of the text decides.
 `ng` and the tutuq apostrophe are unchanged.
 
 Use the same alphabet with `Pipeline("uzb")`, `MorphemeTokenizer(lang="uzb")`, ASR,
@@ -1098,7 +1101,7 @@ Bidirectional script conversion is available for all multi-script languages. The
 | Language | Direction | Scripts | Standard |
 |---|---|---|---|
 | Kazakh | ↔ Bidirectional | Cyrillic ↔ Latin | 2021 official Latin alphabet |
-| Uzbek | ↔ Bidirectional | Cyrillic ↔ Latin | 1995 official Latin alphabet |
+| Uzbek | ↔ Bidirectional | Cyrillic ↔ Latin | 2026 Latin alphabet (1995 spelling accepted as input) |
 | Azerbaijani | ↔ Bidirectional | Cyrillic ↔ Latin | 1991 official Latin alphabet |
 | Tatar | ↔ Bidirectional | Cyrillic ↔ Latin | Zamanälif |
 | Turkmen | ↔ Bidirectional | Cyrillic ↔ Latin | 1993 official Latin alphabet |
