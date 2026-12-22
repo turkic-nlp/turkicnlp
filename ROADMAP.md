@@ -53,7 +53,7 @@ Items are grouped by area; inside each group they are roughly ordered by value f
 ## 2. Known issues
 
 - [ ] **Neural fallback of the morpheme tokenizer is weak.** It misplaces stem boundaries in verbs and almost never splits derivational suffixes (12% exact on voice/derivation). **M**
-- [ ] **Low Apertium coverage** for Azerbaijani (common verbs such as *getdi*, *gəldi* are missing), Khakas, Altai, Karakalpak and Karachay-Balkar. Contribute upstream to Apertium; meanwhile use a lexicon fallback (see 4.1). **M–L**
+- [ ] **Low Apertium coverage** for Azerbaijani (common verbs such as *getdi*, *gəldi* are missing), Khakas, Altai, Karakalpak and Karachay-Balkar. Contribute upstream to Apertium; the TurkicLex lexicon covers part of the gap since 0.6.0 (see 4.1). **M–L**
 - [ ] **Disambiguation errors** in the Apertium processor:
   - Temporal adverbs are read as verbs: bak *кисә*, uzb *kecha* (kaz *кеше* is handled by the lexicon).
   - Noun readings win over verb readings: tur/gag *yarın* → `NOUN|Case=Gen`, gag *bekler* → noun plural.
@@ -96,11 +96,14 @@ Fixed recently:
 
 ## 4. Morphology, lemmas and lexicons
 
-### 4.1 Wiktionary lookup lemmatizer — **S–M**
-- [ ] Build per-language form → (lemma, UPOS, feats) indices from the kaikki/Wiktextract dump. The dump has 118K entries and 4.8M inflected forms across 20 languages.
-- [ ] Host the indices like the Apertium FSTs, with catalog entries and `download()` support. Use a compressed trie/FSA for Turkish and Azerbaijani.
-- [ ] Wire them in as a `lemma` backend `wiktionary` and as the fallback in `ApertiumMorphProcessor._fallback_for_unknown()`. Use the order FST → Wiktionary → neural.
-- [ ] Use attested (lemma, POS) pairs as a signal in `_disambiguate()`.
+### 4.1 Lexicon and dictionary lemmatizer — **S–M**
+- [x] Per-language form → (lemma, UPOS, feats) indices (0.6.0). They come from TurkicLex, which includes the kaikki/Wiktextract data, see [docs/lexicon.md](docs/lexicon.md).
+- [x] Hosted like the Apertium FSTs, with catalog entries and `download()` support (SQLite files, one per licence layer).
+- [x] `lemma` backend `dictionary` and fallback in `ApertiumMorphProcessor._fallback_for_unknown()`.
+- [x] Attested (lemma, POS) pairs as a signal in `_disambiguate()`.
+- [ ] Evaluate on treebanks that are not among the sources of TurkicLex, and tune the ranking of readings per language.
+- [ ] More entries for Iranian Azerbaijani, Khalaj and Khakas.
+- [ ] Build on the lexicon: spelling suggestions, word-by-word glosses, bilingual dictionary hints for the `translate=llm` prompt.
 
 ### 4.2 Closed-class lexicons — **S**
 - [ ] Extend `resources/lexicons/<lang>.json` from Wiktionary: pronouns, postpositions, particles, numerals and interjections. This reduces `X` tags.
@@ -323,7 +326,7 @@ Check licences and current versions before wrapping. Several survey notes predat
 | `train-unified-models/Wiktionary` | Kaikki dump analysed: 118K entries, 4.8M forms, 20 languages | Lookup lemmatizer, lexicons, neural morph data (4) |
 | `train-spell-checker` | ByT5 pipeline: clean text from FineWeb-2, Wikipedia, news, Wiktionary and UD for 22 languages; Turkic error generator; language balancing; training, evaluation and inference scripts. The earlier Glot500 model was dropped (it changed 99% of correct words) | Spell checker backend (9) |
 | `news-scraper` | Config-driven scraper with per-region SQLite and JSONL output. Open source checks: Kazakh (6 of 9 outlets blocked), Kyrgyz (Super-Info, Maidan), South Azerbaijani (Araz, Oyannews, TRT), Tuvan (only shyn.ru, 60–70% Tuvan, needs LID filtering) | Monolingual corpora for SP training, LID tests and datasets (10) |
-| `dictionaries` | Word-list source survey for 10 languages; Turkmen (enedilim) scraped | `lexicon` lookup / `is_word()` / frequency API |
+| `dictionaries` | Word-list source survey for 10 languages; Turkmen (enedilim) scraped | Done in 0.6.0: `Lexicon` with look-up, `is_word()` and frequency |
 | `parallel` | ud-turkic parallel treebanks (TueCL, Little Prince) for 9 languages | Evaluation data (11) |
 | `turkic-nlp-book` | 14 chapter drafts; preface, three content gaps and the companion code layout pending | Hands-on chapters should use the toolkit (MorphemeTokenizer, `sp_tokenize`, transliterator, ASR) |
 | `turkic-nlp-code-samples` | Notebooks per language and component, incl. ASR | Tutorials (12) |

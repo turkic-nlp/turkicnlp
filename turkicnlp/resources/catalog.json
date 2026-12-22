@@ -55,6 +55,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -140,6 +143,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tur.lexicon.open.zip",
+          "sha256": "9802109046ea58b708ad61b447d277c4502d27529b88ba59cf5292c118128bfd",
+          "license": "CC-BY-SA-4.0",
+          "entries": 254613,
+          "size_mb": 79.7
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tur.lexicon.gpl.zip",
+          "sha256": "77a630fb7172f02e71cfad55827fa9df73d773e0175bc9864549774c60e67aac",
+          "license": "GPL-3.0-only",
+          "entries": 97448,
+          "size_mb": 19.6
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tur.lexicon.nc.zip",
+          "sha256": "afb3453b8834f493ea4d1f24c08db344e2b6870cfa21131a8e6c4de10ea6491d",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 127188,
+          "size_mb": 30.3
+        }
+      }
     }
   },
   "kaz": {
@@ -199,6 +230,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -284,6 +318,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kaz.lexicon.open.zip",
+          "sha256": "388cf9cb8c365a2176238a229cd12d3a545fbff48bcbda87f10a8252ace20b37",
+          "license": "CC-BY-SA-4.0",
+          "entries": 43047,
+          "size_mb": 13.6
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kaz.lexicon.gpl.zip",
+          "sha256": "63f12a92c062e2c6f59643800651c7b230c393c35539706142cc4892ac274c05",
+          "license": "GPL-3.0-only",
+          "entries": 20944,
+          "size_mb": 3.3
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kaz.lexicon.nc.zip",
+          "sha256": "ba88520b12d35ab67814a5424b6037a61fa5513cf094b01f7203e9ba83e3e25d",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 32977,
+          "size_mb": 7.1
+        }
+      }
     }
   },
   "tat": {
@@ -363,6 +425,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -451,6 +516,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tat.lexicon.open.zip",
+          "sha256": "dfb0e2f587084529adf9b6641426a1f4d23e0cc8f093b62fa9ca02c0cd4d3055",
+          "license": "CC-BY-SA-4.0",
+          "entries": 58582,
+          "size_mb": 15.3
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tat.lexicon.gpl.zip",
+          "sha256": "59b114e0ebe3037303e0431034842ce87ceefabbc19b8af5d50275603e1fd134",
+          "license": "GPL-3.0-only",
+          "entries": 46893,
+          "size_mb": 4.5
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tat.lexicon.nc.zip",
+          "sha256": "bb38b51d3dd071d1626a56a6f1a92f348e2403af27a48583b9bfade0a9a604e9",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 5722,
+          "size_mb": 2.9
+        }
+      }
     }
   },
   "aze": {
@@ -535,6 +628,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -628,6 +724,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/aze.lexicon.open.zip",
+          "sha256": "c9e678cc7df869ac35fbac8fabb43717e0922dc8e6d4fb69a693acffa118d191",
+          "license": "CC-BY-SA-4.0",
+          "entries": 34978,
+          "size_mb": 22.2
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/aze.lexicon.gpl.zip",
+          "sha256": "1f8789df120025ce791c650f269c6cd7e9e7a73dd19bed328333a5feb1a3631c",
+          "license": "GPL-3.0-only",
+          "entries": 10000,
+          "size_mb": 0.7
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/aze.lexicon.nc.zip",
+          "sha256": "6fc3cdcba39042a3b8ef7d0c8ff3d1bba59b3a7368f2e0918476a0eb8a0057a7",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 12515,
+          "size_mb": 5.1
+        }
+      }
     }
   },
   "azb": {
@@ -688,6 +812,42 @@
             }
           },
           "default": "omniasr"
+        },
+        "lemma": {
+          "default": "dictionary",
+          "backends": {
+            "dictionary": {
+              "type": "lexicon"
+            }
+          }
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/azb.lexicon.open.zip",
+          "sha256": "e2aa4ff63f93f96de1a1b3576f28477336bba78b8b32e90c5c6d5a5bf805455f",
+          "license": "CC-BY-SA-4.0",
+          "entries": 211,
+          "size_mb": 0.1
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/azb.lexicon.gpl.zip",
+          "sha256": "7b3a67eb2227be73e1abb046d171e05dafc0946e6f4ca5b54e8a6742aaf98d11",
+          "license": "GPL-3.0-only",
+          "entries": 0,
+          "size_mb": 0.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/azb.lexicon.nc.zip",
+          "sha256": "b7d0cbf9fd2ed0dbee0a2bec4e16a0658fbd695bb4f4ec5004cb199eac8d2af0",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 910,
+          "size_mb": 0.4
         }
       }
     }
@@ -748,6 +908,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -824,6 +987,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kir.lexicon.open.zip",
+          "sha256": "5be97812401e9d616bc5910919972f5444da0e4c925086f166c280b9b2d53907",
+          "license": "CC-BY-SA-4.0",
+          "entries": 38158,
+          "size_mb": 10.3
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kir.lexicon.gpl.zip",
+          "sha256": "e98d219d7242e2e701690c6e5672e24bebb7c5d667c8de2cb1795422b0a2c738",
+          "license": "GPL-3.0-only",
+          "entries": 7980,
+          "size_mb": 0.9
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kir.lexicon.nc.zip",
+          "sha256": "66a490b1e6d598dc73cf8f681de8e4e2aa123e575c1c9e0fec88864f460be84d",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 10808,
+          "size_mb": 3.0
+        }
+      }
     }
   },
   "uzb": {
@@ -898,6 +1089,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -981,6 +1175,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/uzb.lexicon.open.zip",
+          "sha256": "cd717bb7ae373f2517c6b3d7114d6210b866ab923dac075f668c7244c960ca84",
+          "license": "CC-BY-SA-4.0",
+          "entries": 92693,
+          "size_mb": 22.3
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/uzb.lexicon.gpl.zip",
+          "sha256": "a9981aaa67eeda3f814cfeddf1d79442ed39da05928139a66ab7f2d1bc5d009d",
+          "license": "GPL-3.0-only",
+          "entries": 7438,
+          "size_mb": 1.1
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/uzb.lexicon.nc.zip",
+          "sha256": "46fade9e1f12d2e9fda895bc060f80194a1793ff5d35990cce13d333873294b6",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 8923,
+          "size_mb": 8.0
+        }
+      }
     }
   },
   "tuk": {
@@ -1055,6 +1277,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -1138,6 +1363,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tuk.lexicon.open.zip",
+          "sha256": "c6880f7b2b6a7f7b934ac3ddff7ff290cb5eb5254a91150e8a0c4d1cc4237505",
+          "license": "CC-BY-SA-4.0",
+          "entries": 15608,
+          "size_mb": 4.7
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tuk.lexicon.gpl.zip",
+          "sha256": "c91a6d305478a71405b113af8e3c76eb49ee1f282960cd399586b2259cc9c80d",
+          "license": "GPL-3.0-only",
+          "entries": 982,
+          "size_mb": 0.2
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tuk.lexicon.nc.zip",
+          "sha256": "73c49165d769bf11d7f7ffd736ac2027079af7e4d186e46e4f3952a87d0a2f1c",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 20547,
+          "size_mb": 7.5
+        }
+      }
     }
   },
   "bak": {
@@ -1216,6 +1469,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -1304,6 +1560,34 @@
           "default": "omniasr"
         }
       }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/bak.lexicon.open.zip",
+          "sha256": "2102c87a5520ea1ff1ea1fe4f50eb3ee2848296016f6ba0710983e11d1ed36ba",
+          "license": "CC-BY-SA-4.0",
+          "entries": 13942,
+          "size_mb": 5.5
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/bak.lexicon.gpl.zip",
+          "sha256": "79f69dd768d6ab800c2337d63d09725f092e2db181ccb35593dc749d81f7c7c3",
+          "license": "GPL-3.0-only",
+          "entries": 93702,
+          "size_mb": 7.2
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/bak.lexicon.nc.zip",
+          "sha256": "108c04a9bf495a97fa89235b1f8a4144b8d111846c75bfa7c70b25263c7f3182",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 394,
+          "size_mb": 1.4
+        }
+      }
     }
   },
   "uig": {
@@ -1364,6 +1648,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "stanza"
@@ -1438,6 +1725,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/uig.lexicon.open.zip",
+          "sha256": "3894dee0d86ebbca98f92d973064af10d996c7662959821d43bcc2e082b00bec",
+          "license": "CC-BY-SA-4.0",
+          "entries": 58485,
+          "size_mb": 12.4
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/uig.lexicon.gpl.zip",
+          "sha256": "2c9c1ddae771d0af3d71980ca00348b30fe235e8f749aee3e471531693976869",
+          "license": "GPL-3.0-only",
+          "entries": 7139,
+          "size_mb": 1.1
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/uig.lexicon.nc.zip",
+          "sha256": "134c22e69c7f0558ccf7dd98feed375d25f699d9208d8c393c3d4edb1b7f1dfb",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 349419,
+          "size_mb": 50.0
         }
       }
     }
@@ -1517,6 +1832,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -1543,6 +1861,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/crh.lexicon.open.zip",
+          "sha256": "3cd10740b38786347868e7fc3789f5e25763468e1b47cc28fb8d90fc7c4158d1",
+          "license": "CC-BY-SA-4.0",
+          "entries": 9562,
+          "size_mb": 3.0
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/crh.lexicon.gpl.zip",
+          "sha256": "c5bf11dd1ef47777664d5afee354790dbd9ced4583d1927109c0ad105b8ef28e",
+          "license": "GPL-3.0-only",
+          "entries": 8889,
+          "size_mb": 0.9
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/crh.lexicon.nc.zip",
+          "sha256": "8e419b6b9174401b201b809a46eb55145376e281d5c054557fd0473f3baf8fb4",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 14629,
+          "size_mb": 2.6
         }
       }
     }
@@ -1595,6 +1941,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -1621,6 +1970,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/chv.lexicon.open.zip",
+          "sha256": "6773c2c326ed75e7cdf542eddeda92adb333b8e2fe604242e607b3044ac5d7e5",
+          "license": "CC-BY-SA-4.0",
+          "entries": 9372,
+          "size_mb": 3.4
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/chv.lexicon.gpl.zip",
+          "sha256": "e04253bc6791441596dbc88e4d802692f349919f50435f605288b31889289401",
+          "license": "GPL-3.0-only",
+          "entries": 54778,
+          "size_mb": 5.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/chv.lexicon.nc.zip",
+          "sha256": "da3f4214a27399632542a942b4a527a1cd3a807971a374c549729837e7e8ee91",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 1881,
+          "size_mb": 1.3
         }
       }
     }
@@ -1673,6 +2050,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -1699,6 +2079,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/gag.lexicon.open.zip",
+          "sha256": "d7e88b9433ec0ceaaecaf5e8ebd2cb5e5ca3412caf0872feb8618e84b96f7530",
+          "license": "CC-BY-SA-4.0",
+          "entries": 4015,
+          "size_mb": 1.0
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/gag.lexicon.gpl.zip",
+          "sha256": "7da2574f9100fc061331f1a7966094694c83b51949dac8f248ae35f7f4956db8",
+          "license": "GPL-3.0-only",
+          "entries": 4672,
+          "size_mb": 0.3
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/gag.lexicon.nc.zip",
+          "sha256": "95b40fb037cbbd9969227584cc9e8759c4c1437904c5c19ce20247ce4b7f8d1e",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 142,
+          "size_mb": 0.3
         }
       }
     }
@@ -1778,6 +2186,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -1795,6 +2206,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/sah.lexicon.open.zip",
+          "sha256": "5b7949b8185a3c177bb8b01044850f95f9563b3c973c5fc3c32562ff407ddd77",
+          "license": "CC-BY-SA-4.0",
+          "entries": 14770,
+          "size_mb": 12.0
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/sah.lexicon.gpl.zip",
+          "sha256": "6cf058ce8439c69774ed49bea0b1bc9ecf3d5ce3b1621e279fba8a6cada0a975",
+          "license": "GPL-3.0-only",
+          "entries": 27339,
+          "size_mb": 2.1
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/sah.lexicon.nc.zip",
+          "sha256": "bcda1612b52b51153e40b356749465ca29026f7b6fc8a7463d9f94d3ddd4cfd4",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 1151,
+          "size_mb": 1.1
         }
       }
     }
@@ -1875,6 +2314,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -1892,6 +2334,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kaa.lexicon.open.zip",
+          "sha256": "75ac1af3d9c66ee21cf90aef854c7870356a9800559a1b43049487ae1816e135",
+          "license": "CC-BY-SA-4.0",
+          "entries": 10323,
+          "size_mb": 1.9
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kaa.lexicon.gpl.zip",
+          "sha256": "24834f0a92915897f5368a8cc3d97aee783ad950366cb44a0e8c7244909d8728",
+          "license": "GPL-3.0-only",
+          "entries": 32664,
+          "size_mb": 3.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kaa.lexicon.nc.zip",
+          "sha256": "6b479c318363476e8d602c41af3b2e272c3f5986819ae1e25248ba75f20f07bf",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 62178,
+          "size_mb": 7.9
         }
       }
     }
@@ -1971,6 +2441,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -1988,6 +2461,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/nog.lexicon.open.zip",
+          "sha256": "c1257a39345b1d4b7094c36fb9f5ad3b751b5acc89adaab278552ab05bfa33a0",
+          "license": "CC-BY-SA-4.0",
+          "entries": 3049,
+          "size_mb": 0.7
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/nog.lexicon.gpl.zip",
+          "sha256": "ae5da61bbb3d6515dab37ed2e02c2c7c68d0ce363f09083706eaacaf58216a15",
+          "license": "GPL-3.0-only",
+          "entries": 545,
+          "size_mb": 0.1
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/nog.lexicon.nc.zip",
+          "sha256": "20b16f2f4c49a43fd7215e84e360fbbd9186fd60461149ef569316453f058e8b",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 615,
+          "size_mb": 0.5
         }
       }
     }
@@ -2067,6 +2568,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -2084,6 +2588,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kum.lexicon.open.zip",
+          "sha256": "04c85709a17181618f2d5b4792dd149f353c5437c2ce4d1ee6e3f75f41da8c50",
+          "license": "CC-BY-SA-4.0",
+          "entries": 6629,
+          "size_mb": 2.2
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kum.lexicon.gpl.zip",
+          "sha256": "3bd64bcbf2d317fc23ebf74423e9b687c50df120e7c55388516682db2edf67ac",
+          "license": "GPL-3.0-only",
+          "entries": 3095,
+          "size_mb": 0.3
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kum.lexicon.nc.zip",
+          "sha256": "80bbdff7dfc539be2f56a6cd28d6ce6420e4d6f6ffd49b877abe69c006ea2b6e",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 1656,
+          "size_mb": 1.0
         }
       }
     }
@@ -2163,6 +2695,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -2180,6 +2715,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/krc.lexicon.open.zip",
+          "sha256": "b7912021320505a8436d962495d4223367f54b9bc03672531ee4544a2772e7c7",
+          "license": "CC-BY-SA-4.0",
+          "entries": 4028,
+          "size_mb": 1.3
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/krc.lexicon.gpl.zip",
+          "sha256": "9f9ebaecd648de15a7d7fa8d5150e04ba8c10ff465d794e49c86300a84d7db39",
+          "license": "GPL-3.0-only",
+          "entries": 6377,
+          "size_mb": 0.4
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/krc.lexicon.nc.zip",
+          "sha256": "840fb01a206291b0809cc3c31337cda8d25e5918b72ccbbf2ff29579db1dfe2a",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 186,
+          "size_mb": 0.4
         }
       }
     }
@@ -2232,6 +2795,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -2258,6 +2824,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/alt.lexicon.open.zip",
+          "sha256": "f8a9dcb9602b34a90f4294cda37411cc1d837535324ed425e36e0ce1efb003d1",
+          "license": "CC-BY-SA-4.0",
+          "entries": 4314,
+          "size_mb": 1.9
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/alt.lexicon.gpl.zip",
+          "sha256": "2f6174f80a3aa681da7217954c607de53b5d8e8d3b8a09dadd6316e8de201e1a",
+          "license": "GPL-3.0-only",
+          "entries": 42,
+          "size_mb": 0.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/alt.lexicon.nc.zip",
+          "sha256": "33faefad7d3795ebf5b410c55df98ad3809ebeb6d10f3e95e626b01c89818567",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 831,
+          "size_mb": 0.4
         }
       }
     }
@@ -2310,6 +2904,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -2322,6 +2919,34 @@
             }
           },
           "default": "rule"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tyv.lexicon.open.zip",
+          "sha256": "8f8870c54ab916e81a0f97de4ecbd5de2ec2ce773a1d695b756b3ad4e9910bce",
+          "license": "CC-BY-SA-4.0",
+          "entries": 5205,
+          "size_mb": 1.7
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tyv.lexicon.gpl.zip",
+          "sha256": "52c5c1017771b9e1695bbe2ef66018dcb6477c8acf5be166415997649646680b",
+          "license": "GPL-3.0-only",
+          "entries": 7918,
+          "size_mb": 0.7
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/tyv.lexicon.nc.zip",
+          "sha256": "49a57389ddce506266e334bbd841e04e8ccaec65445ca208b5e830e99d539db8",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 13896,
+          "size_mb": 2.5
         }
       }
     }
@@ -2374,6 +2999,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -2400,6 +3028,34 @@
             }
           },
           "default": "omniasr"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kjh.lexicon.open.zip",
+          "sha256": "615b844e4bef53b4f132c5cbeddbc339309887808754570b0ac95a5a9d19751b",
+          "license": "CC-BY-SA-4.0",
+          "entries": 1812,
+          "size_mb": 0.6
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kjh.lexicon.gpl.zip",
+          "sha256": "0d0da043c0e192faf86c159ff8ce6ff1a8ab4016e0feb7cf85fbbb32657d9f40",
+          "license": "GPL-3.0-only",
+          "entries": 310,
+          "size_mb": 0.1
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/kjh.lexicon.nc.zip",
+          "sha256": "dc7e08aef2ce77117cdd8ecc5a7189fb71cfec4476d7195409e8ed441cb3691b",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 16869,
+          "size_mb": 1.8
         }
       }
     }
@@ -2465,9 +3121,40 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/ota.lexicon.open.zip",
+          "sha256": "2faef1d9c39186f99b93f4cce3164b8f385eb80b7a301591b394ed18be495856",
+          "license": "CC-BY-SA-4.0",
+          "entries": 16926,
+          "size_mb": 3.2
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/ota.lexicon.gpl.zip",
+          "sha256": "869c499ad733ada9849b315a95e40903314d90cf28c8f103c5c6dca59df85c78",
+          "license": "GPL-3.0-only",
+          "entries": 0,
+          "size_mb": 0.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/ota.lexicon.nc.zip",
+          "sha256": "36aacb6891ddde87c0c7a3968a291fe3998caad4eef9ed862de9ff461af1aa5d",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 22881,
+          "size_mb": 3.6
         }
       }
     }
@@ -2500,6 +3187,14 @@
             }
           },
           "default": "neural"
+        },
+        "lemma": {
+          "default": "dictionary",
+          "backends": {
+            "dictionary": {
+              "type": "lexicon"
+            }
+          }
         }
       },
       "Orkh": {
@@ -2520,6 +3215,42 @@
             }
           },
           "default": "neural"
+        },
+        "lemma": {
+          "default": "dictionary",
+          "backends": {
+            "dictionary": {
+              "type": "lexicon"
+            }
+          }
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/otk.lexicon.open.zip",
+          "sha256": "30a9b720167fab44b5530d4ea5bade90358490aeb2cc7ff3b6ea52352a73ee32",
+          "license": "CC-BY-SA-4.0",
+          "entries": 32270,
+          "size_mb": 3.1
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/otk.lexicon.gpl.zip",
+          "sha256": "85cd9f6d289c117a3c14197348c5fcfad937e1c8c02eabd7c47611099e1ca213",
+          "license": "GPL-3.0-only",
+          "entries": 0,
+          "size_mb": 0.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/otk.lexicon.nc.zip",
+          "sha256": "2a7ff7611a335ff8bdd2a1b96019b15886e7e67f295ee958bfd8c33eeec07ec7",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 4606,
+          "size_mb": 1.6
         }
       }
     }
@@ -2557,6 +3288,9 @@
             "multilingual_glot500_morph": {
               "type": "multilingual_glot500_morph",
               "license": "Apache-2.0"
+            },
+            "dictionary": {
+              "type": "lexicon"
             }
           },
           "default": "multilingual_glot500_morph"
@@ -2569,6 +3303,34 @@
             }
           },
           "default": "rule"
+        }
+      }
+    },
+    "lexicon": {
+      "type": "turkiclex",
+      "version": "2026-12-22",
+      "source": "https://github.com/turkic-nlp/turkic-lex",
+      "layers": {
+        "open": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/klj.lexicon.open.zip",
+          "sha256": "7497edea88a47bba631a55067f4a33314364e8d24dd0ea330301a834c2ac6c49",
+          "license": "CC-BY-SA-4.0",
+          "entries": 1139,
+          "size_mb": 0.6
+        },
+        "gpl": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/klj.lexicon.gpl.zip",
+          "sha256": "74f2745522d880bfe7bf64a55d7e200ebf0e1423a38e04466c3d50751f40df13",
+          "license": "GPL-3.0-only",
+          "entries": 0,
+          "size_mb": 0.0
+        },
+        "nc": {
+          "url": "https://github.com/turkic-nlp/turkic-lex/releases/download/v0.1.0/klj.lexicon.nc.zip",
+          "sha256": "50fbec14b2fc3db6cecaf7b12c23a7083f134a817d75baf7d09becec9b39d37d",
+          "license": "CC-BY-NC-SA-4.0",
+          "entries": 105,
+          "size_mb": 0.1
         }
       }
     }

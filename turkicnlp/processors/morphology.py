@@ -65,6 +65,7 @@ class ApertiumMorphProcessor(Processor):
         # Closed-class lexicon: form_lower → [(upos, feats), ...]
         # Populated by load() from resources/lexicons/<lang>.json.
         self._lexicon: dict[str, list[tuple[str, str]]] = {}
+        self._model_spelling = False
         try:
             self._script_config = get_script_config(lang)
             self._apertium_script = self._script_config.apertium_script
@@ -155,6 +156,9 @@ class ApertiumMorphProcessor(Processor):
             except Exception:
                 pass
 
+        from turkicnlp.processors.lexicon import lexicon_of
+
+        self._lex = lexicon_of(self)
         self._loaded = True
 
     def process(self, doc: Document) -> Document:
@@ -173,6 +177,9 @@ class ApertiumMorphProcessor(Processor):
                 "ApertiumMorphProcessor is not loaded. "
                 "Call load() with a valid model path first."
             )
+        from turkicnlp.processors.lexicon import in_model_spelling
+
+        self._model_spelling = in_model_spelling(doc)
 
         for sentence in doc.sentences:
             readings_by_word: list[Optional[list[dict]]] = []
@@ -416,6 +423,10 @@ class ApertiumMorphProcessor(Processor):
             if stem and suffix.isalpha() and len(suffix) <= 4:
                 return {"lemma": stem, "upos": "PROPN", "feats": "_"}
 
+        known = self._lookup_turkiclex(text, sentence_words, word_index)
+        if known:
+            return known
+
         hyphenated = self._normalize_hyphens(normalized)
         if "-" in hyphenated:
             parts = [p for p in hyphenated.split("-") if p]
@@ -435,6 +446,36 @@ class ApertiumMorphProcessor(Processor):
             upos, feats = lex_entries[0]
             return {"lemma": text.lower(), "upos": upos, "feats": feats}
 
+        return None
+
+    def _lookup_turkiclex(
+        self,
+        text: str,
+        sentence_words: Optional[list] = None,
+        word_index: Optional[int] = None,
+    ) -> Optional[dict[str, str]]:
+        """Analysis of a word the transducer doesn't know, from the TurkicLex lexicon."""
+        if self._lex is None:
+            return None
+        from turkicnlp.processors.lexicon import lemma_text
+
+        # Capitalised inside a sentence: a name, unless the lexicon only has another word.
+        inside = (
+            self._is_cased_script(text)
+            and text[:1].isupper()
+            and not self._is_sentence_initial(sentence_words, word_index)
+        )
+        closed = self._lookup_lexicon(text)
+        if closed and not inside:
+            return None  # the curated closed-class list knows better
+        for a in self._lex.analyze(text, "PROPN" if inside else None):
+            if a.upos in ("X", "SYM") or (inside and a.upos != "PROPN"):
+                continue
+            return {
+                "lemma": lemma_text(a, self._lex, self._model_spelling),
+                "upos": a.upos,
+                "feats": self._normalize_ud_feats_for_upos(a.upos, a.feats),
+            }
         return None
 
     def _reciprocal_lemma(self, text: str) -> str:
@@ -766,6 +807,16 @@ class ApertiumMorphProcessor(Processor):
             return False
 
         final_lexical = is_final_lexical_position()
+        attested = self._attested_readings(surface_text) if surface_text else set()
+        if attested and any(
+            f.startswith("gpr_past") or f.startswith("gna_perf") or f.startswith("prc_perf")
+            for r in readings for f in r.get("feats", [])
+        ):
+            # Dictionaries also list participles and converbs as adjectives or nouns
+            # (kalgan, olib): keep the verb.
+            own = self._lemma_key(surface_text)
+            attested = {(k, u) for k, u in attested if k != own or u not in ("ADJ", "NOUN")}
+
         def context_score(reading: dict) -> int:
             score = 0
             pos = reading.get("pos")
@@ -828,6 +879,11 @@ class ApertiumMorphProcessor(Processor):
                     )
                     if ud_pos is not None and ud_pos in {e[0] for e in lex_entries}:
                         score += 2
+            # TurkicLex: the dictionaries list this word under this lemma and part of speech.
+            if attested and self._tag_mapper is not None:
+                key = (self._lemma_key(reading.get("lemma", "")), self._tag_mapper.to_ud_pos(pos))
+                if key in attested:
+                    score += 1
             return score
 
         readings.sort(
@@ -839,6 +895,27 @@ class ApertiumMorphProcessor(Processor):
             )
         )
         return readings[0]
+
+    def _lemma_key(self, lemma: str) -> str:
+        from turkicnlp.lexicon.keys import fold_key
+
+        return fold_key(lemma, self.lang)
+
+    def _attested_readings(self, surface: str) -> set[tuple[str, str]]:
+        """(lemma key, UPOS) pairs that TurkicLex lists for a word."""
+        if self._lex is None:
+            return set()
+        from turkicnlp.lexicon import GUESSES
+        from turkicnlp.processors.lexicon import verb_stem
+
+        out = set()
+        for a in self._lex.analyze(surface):
+            if a.kind in GUESSES or a.upos == "X":
+                continue
+            out.add((self._lemma_key(a.lemma), a.upos))
+            if a.upos in ("VERB", "AUX"):
+                out.add((self._lemma_key(verb_stem(a.lemma, self.lang, self._lex)), a.upos))
+        return out
 
     def generate(self, lemma: str, tags: list[str]) -> Optional[str]:
         """Generate a surface form from a lemma and morphological tags.

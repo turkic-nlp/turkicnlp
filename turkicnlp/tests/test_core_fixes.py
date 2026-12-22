@@ -34,7 +34,8 @@ def test_klj_does_not_pull_in_pos():
 
 def test_implemented_backends_skip_placeholders():
     assert "neural" not in ProcessorRegistry.implemented_backends("pos")
-    assert "dictionary" not in ProcessorRegistry.implemented_backends("lemma")
+    assert "neural" not in ProcessorRegistry.implemented_backends("lemma")
+    assert "dictionary" in ProcessorRegistry.implemented_backends("lemma")
     assert ProcessorRegistry.get_any("lemma").IMPLEMENTED
 
 

@@ -29,6 +29,7 @@ import torch
 
 from turkicnlp.models.document import Document
 from turkicnlp.processors.base import Processor
+from turkicnlp.processors.lexicon import in_model_spelling, lexicon_of, refine_lemma
 from turkicnlp.resources.registry import ModelRegistry
 
 logger = logging.getLogger(__name__)
@@ -345,11 +346,13 @@ class MultilingualMorphAnalyzer(Processor):
         self._use_gpu = self.config.get("use_gpu", False)
         _MorphAnalyzerManager.ensure_downloaded()
         _MorphAnalyzerManager.get_model(self._use_gpu)
+        self._lex = lexicon_of(self)
         self._loaded = True
 
     def process(self, doc: Document) -> Document:
         self.check_requirements(doc)
         result = _MorphAnalyzerManager.run(doc, self._use_gpu)
+        spelling = in_model_spelling(doc)
 
         for sent, pos_tags, feats, lemmas in zip(
             doc.sentences,
@@ -360,7 +363,7 @@ class MultilingualMorphAnalyzer(Processor):
             for word, tag, feat, lemma in zip(sent.words, pos_tags, feats, lemmas):
                 word.upos = tag
                 word.feats = feat
-                word.lemma = lemma
+                word.lemma = refine_lemma(self._lex, word.text, lemma, tag, spelling)
 
         doc._processor_log.append("morph_neural:multilingual_glot500_morph")
         return doc
@@ -409,15 +412,17 @@ class MultilingualMorphLemmatizer(Processor):
         self._use_gpu = self.config.get("use_gpu", False)
         _MorphAnalyzerManager.ensure_downloaded()
         _MorphAnalyzerManager.get_model(self._use_gpu)
+        self._lex = lexicon_of(self)
         self._loaded = True
 
     def process(self, doc: Document) -> Document:
         self.check_requirements(doc)
         result = _MorphAnalyzerManager.run(doc, self._use_gpu)
 
-        for sent, lemmas in zip(doc.sentences, result["lemmas"]):
-            for word, lemma in zip(sent.words, lemmas):
-                word.lemma = lemma
+        spelling = in_model_spelling(doc)
+        for sent, tags, lemmas in zip(doc.sentences, result["pos_tags"], result["lemmas"]):
+            for word, tag, lemma in zip(sent.words, tags, lemmas):
+                word.lemma = refine_lemma(self._lex, word.text, lemma, word.upos or tag, spelling)
 
         doc._processor_log.append("lemma:multilingual_glot500_morph")
         return doc

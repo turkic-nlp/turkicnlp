@@ -9,9 +9,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Iterable
 
 from turkicnlp.resources.registry import ModelRegistry
 
@@ -22,11 +24,13 @@ def download(
     script: str | None = None,
     model_dir: str | None = None,
     force: bool = False,
+    lexicon_layers: Iterable[str] = ("open",),
 ) -> None:
-    """Download models and FST data for a language.
+    """Download models, FST data and the lexicon for a language.
 
     Apertium FST files are GPL-3.0 licensed and stored separately from
-    the Apache-2.0 library code.
+    the Apache-2.0 library code. The TurkicLex lexicon (processor name
+    ``lexicon``) has an open part (CC BY-SA 4.0) and two add-ons.
 
     Args:
         lang: ISO 639-3 language code.
@@ -34,6 +38,8 @@ def download(
         script: Script to download for (e.g. ``Cyrl``). ``None`` downloads all.
         model_dir: Override default model directory.
         force: Re-download even if already present.
+        lexicon_layers: Licence layers of the lexicon: ``open`` (default),
+            ``gpl`` (GPL-3.0) and ``nc`` (CC BY-NC-SA 4.0).
     """
     catalog = ModelRegistry.load_catalog()
     if lang not in catalog:
@@ -43,6 +49,15 @@ def download(
         )
 
     lang_info = catalog[lang]
+    if lang_info.get("lexicon") and (processors is None or "lexicon" in processors):
+        try:
+            download_lexicon(lang, lexicon_layers, model_dir=model_dir, force=force)
+        except OSError as exc:
+            if processors is not None:
+                raise
+            print(f"  ! Lexicon for {lang} not downloaded ({exc}); continuing without it")
+        if processors is not None and set(processors) == {"lexicon"}:
+            return
     processors_section = lang_info.get("processors", {})
     if not processors_section:
         raise ValueError(f"No processors listed for language '{lang}'.")
@@ -151,7 +166,7 @@ def download(
                     # Omnilingual ASR weights are fetched and cached by fairseq2
                     # (~/.cache/fairseq2/assets) when the model is first loaded.
                     continue
-                elif backend_type in ("rule", "builtin", "regex"):
+                elif backend_type in ("rule", "builtin", "regex", "lexicon"):
                     # Built-in processors (e.g. rule tokenizers) have no external assets.
                     continue
                 else:
@@ -159,6 +174,67 @@ def download(
                         f"Unknown backend type '{backend_type}' for "
                         f"{lang}/{scr}/{proc_name}/{backend_name}"
                     )
+
+
+def download_lexicon(
+    lang: str,
+    layers: Iterable[str] = ("open",),
+    model_dir: str | None = None,
+    force: bool = False,
+) -> Path:
+    """Download the TurkicLex lexicon files of a language.
+
+    Args:
+        lang: ISO 639-3 language code.
+        layers: Licence layers (``open``, ``gpl``, ``nc``).
+        model_dir: Override default model directory.
+        force: Download again even if the files are there.
+
+    Returns:
+        The folder with the files, ``<models>/<lang>/lexicon/``.
+    """
+    layers = [layers] if isinstance(layers, str) else list(layers)
+    info = ModelRegistry.load_catalog().get(lang, {}).get("lexicon")
+    if not info:
+        raise ValueError(f"No lexicon available for '{lang}'.")
+    base = Path(model_dir) if model_dir else ModelRegistry.default_dir()
+    dest = base / lang / "lexicon"
+    for layer in layers:
+        part = info["layers"].get(layer)
+        if part is None:
+            raise ValueError(f"Unknown lexicon layer '{layer}'. Available: {', '.join(info['layers'])}")
+        target = dest / f"{lang}.lexicon.{layer}.sqlite"
+        stamp = dest / f"{layer}.version"
+        # A newer catalog brings newer files: compare the version, not only the name.
+        if target.exists() and not force and (
+            stamp.exists() and stamp.read_text().strip() == part["sha256"]
+        ):
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        size = f", {part['size_mb']:.0f} MB" if part.get("size_mb", 0) >= 1 else ""
+        print(f"  ↓ Downloading lexicon for {lang} ({layer} layer, {part['license']}{size})")
+        archive = dest / f"{layer}.zip"
+        _fetch(part["url"], archive, reporthook=_progress_hook)
+        try:
+            actual = _sha256(archive)
+            if actual != part["sha256"]:
+                raise ValueError(
+                    f"SHA-256 mismatch for {archive}: expected {part['sha256']}, got {actual}"
+                )
+            with zipfile.ZipFile(archive) as zf:
+                # Unpack next to the target and rename, so that a half-written
+                # file is never opened.
+                tmp = target.with_name(target.name + ".part")
+                with zf.open(target.name) as src, open(tmp, "wb") as out:
+                    shutil.copyfileobj(src, out, 1024 * 1024)
+                for name in zf.namelist():
+                    if name.endswith(".txt") and "/" not in name:
+                        (dest / name).write_bytes(zf.read(name))
+                tmp.replace(target)
+            stamp.write_text(part["sha256"] + "\n")
+        finally:
+            archive.unlink(missing_ok=True)
+    return dest
 
 
 def list_languages() -> list[dict]:
@@ -210,6 +286,8 @@ def list_processors(lang: str) -> dict[str, list[str]]:
             if isinstance(proc_info, dict):
                 backends = list(proc_info.get("backends", {}).keys())
                 result.setdefault(proc_name, set()).update(backends)
+    if catalog[lang].get("lexicon"):
+        result["lexicon"] = {"turkiclex"}
     return {k: sorted(v) for k, v in result.items()}
 
 

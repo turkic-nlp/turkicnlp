@@ -58,6 +58,8 @@ class Processor(ABC):
         self.script = script
         self.config = config or {}
         self._loaded = False
+        # TurkicLex lexicon, for processors that use it (set in load())
+        self._lex = None
 
     @abstractmethod
     def load(self, model_path: str) -> None:

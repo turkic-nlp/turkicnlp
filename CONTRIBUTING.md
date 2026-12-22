@@ -31,14 +31,14 @@ and analyser output are some of the most valuable contributions.
 | data | point us to (or release) corpora, treebanks, dictionaries and speech data with clear licences |
 
 Good first issues: items marked **S** in [ROADMAP.md](ROADMAP.md), wrong analyses you find for your language, and
-missing examples in the README or the code samples.
+missing examples in the [docs](docs/README.md) or the code samples.
 
 ### Reporting a bug or a wrong analysis
 
 Please include:
 
 - the TurkicNLP version (`python -c "import turkicnlp; print(turkicnlp.__version__)"`), Python version and OS
-- which environment you use (text or speech + text, see the [README](README.md#installation))
+- which environment you use (text or speech + text, see [Installation](docs/installation.md))
 - a minimal snippet, the input text, the output you got and the output you expected
 
 For linguistic errors, also give a gloss or translation and, if possible, a reference (grammar, dictionary, treebank).
@@ -55,7 +55,7 @@ source venv/bin/activate
 pip install --upgrade pip
 pip install -e ".[all,dev]"
 
-# Optional: speech + text environment (separate, see README → Installation)
+# Optional: speech + text environment (separate, see docs/installation.md)
 python3.10 -m venv venv-asr
 source venv-asr/bin/activate
 pip install -e ".[all,asr,dev]"
@@ -77,6 +77,7 @@ turkicnlp/
 ├── models/document.py       Document → Sentence → Token → Word, CoNLL-U export
 ├── processors/              one module per processor family (tokenizer, morphology, stanza_backend,
 │                            multilingual_*, morpheme_tokenizer, sp_tokenizer, translate, embeddings, …)
+├── lexicon/                 TurkicLex look-up (Lexicon), look-up keys, suffix rules
 ├── scripts/                 Script enum, per-language ScriptConfig, detector, transliterator
 ├── resources/
 │   ├── catalog.json         which processors/backends exist per language and script, download URLs
@@ -114,7 +115,10 @@ A new language usually needs the following pieces, roughly in this order. Each c
    - Zero-shot support in the multilingual Glot500 models needs a proxy-language entry
      (`processors/multilingual_morph_model.py`).
    - ASR needs an Omnilingual language code in `asr.py` (`OMNIASR_LANG_CODES`).
-8. **README.** Add the language to the support tables.
+8. **Lexicon.** The look-up files are built from [TurkicLex](https://github.com/turkic-nlp/turkic-lex) with its script
+   `build_turkicnlp_lexicon.py`. `fold_key()` in `turkicnlp/lexicon/keys.py` is used on both sides: raise
+   `KEY_VERSION` and rebuild the files when you change it.
+9. **Documentation.** Add the language to the tables in `docs/languages.md` and to the list in the README.
 
 When you change an Apertium tag mapping, check the actual analyser output first. For example, `<ifi>` is the -DI past
 in every Turkic analyser, not an evidential. Run the language's sentences through the pipeline before and after the
@@ -151,7 +155,7 @@ change.
    dependencies.
 5. Configuration reaches the processor as `Pipeline(..., <processor>_<key>=value)`. For example,
    `translate_tgt_lang="eng"` arrives as `self.config["tgt_lang"]`.
-6. Add tests with the model mocked (see `turkicnlp/tests/test_translate.py` and `turkicnlp/tests/test_asr.py`), a README section with a
+6. Add tests with the model mocked (see `turkicnlp/tests/test_translate.py` and `turkicnlp/tests/test_asr.py`), a page in `docs/` with a
    runnable example, and ideally a notebook in the code-samples repository.
 
 ## Contributing models and data
@@ -204,7 +208,7 @@ python -m pytest --cov=turkicnlp
 
 1. Open or comment on an issue first for anything larger than a small fix, so we can agree on the approach.
 2. Create a branch from `main` (`fix/krc-accent-lookup`, `feat/ner-glot500`, `lang/salar`).
-3. Keep each pull request focused. Include tests, update the README for user-visible changes, and update
+3. Keep each pull request focused. Include tests, update the page in `docs/` for user-visible changes, and update
    [ROADMAP.md](ROADMAP.md) if you complete or add an item.
 4. Describe what changed, how you tested it, and, for linguistic changes, before/after output for a few sentences.
 5. A maintainer reviews the pull request. CI must pass: installation tests across OS × Python × extras and `pytest -m "not slow"`.
@@ -216,4 +220,4 @@ python -m pytest --cov=turkicnlp
   repository.
 - Only add data and models whose licence allows redistribution. Name the licence in the catalog entry
   (`"license": ...`) and in the model or dataset card.
-- Cite the original authors of the resources you wrap, in the README Acknowledgements section.
+- Cite the original authors of the resources you wrap, in `docs/acknowledgements.md`.

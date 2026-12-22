@@ -8,3 +8,4 @@ recursive-include turkicnlp/resources *.json
 include turkicnlp/py.typed
 recursive-exclude turkicnlp/tests *
 include CHANGELOG.md
+recursive-include docs *.md

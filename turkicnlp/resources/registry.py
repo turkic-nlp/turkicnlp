@@ -253,6 +253,7 @@ def _register_builtins() -> None:
     )
     from turkicnlp.processors.pos_tagger import NeuralPOSTagger
     from turkicnlp.processors.lemmatizer import DictionaryLemmatizer, NeuralLemmatizer
+    from turkicnlp.processors.lexicon import LexiconProcessor
     from turkicnlp.processors.dep_parser import BiaffineDepParser
     from turkicnlp.processors.mwt import MWTProcessor
     from turkicnlp.processors.ner import NERProcessor
@@ -279,6 +280,7 @@ def _register_builtins() -> None:
     ProcessorRegistry.register("pos", "stanza", StanzaPOSTagger)
     ProcessorRegistry.register("lemma", "dictionary", DictionaryLemmatizer)
     ProcessorRegistry.register("lemma", "neural", NeuralLemmatizer)
+    ProcessorRegistry.register("lexicon", "turkiclex", LexiconProcessor)
     ProcessorRegistry.register("lemma", "stanza", StanzaLemmatizer)
     ProcessorRegistry.register("depparse", "neural", BiaffineDepParser)
     ProcessorRegistry.register("depparse", "stanza", StanzaDepParser)

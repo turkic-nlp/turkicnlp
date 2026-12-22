@@ -12,7 +12,9 @@ Design (see :meth:`MorphemeTokenizer.segment`):
 1. **Analyses** come from the Apertium HFST transducer (lemma + ordered tags,
    up to 12 readings) when it is installed for the language, and from the
    multilingual Glot500 morph model (lemma, UPOS, UD features) when available.
-   Either backend alone is enough.
+   The TurkicLex lexicon adds the lemmas and features of its listed forms for
+   words that neither explains, and the words that derivations are built on.
+   Any one of the three is enough.
 2. **Segmentation is rule-based**: the lemma fixes the stem boundary; each tag
    or UD feature is mapped to a suffix slot whose surface allomorph is found
    with the per-language suffix tables (``resources/morpheme_rules.json``),
@@ -487,7 +489,7 @@ class SegmentationResult:
     """Result of morpheme segmentation for a single word."""
     word: str
     morphemes: list[Morpheme]
-    source: str  # "hfst", "neural", "greedy"
+    source: str  # "hfst", "hybrid", "neural", "lexicon", "none", "skip"
 
     @property
     def segments(self) -> list[str]:
@@ -1309,6 +1311,9 @@ class MorphemeTokenizer:
         use_gpu: Run the neural model on GPU if available.
         script: Script of the input text (default: the language's primary script).
         cache_size: Maximum number of cached word segmentations.
+        lexicon: ``None`` uses the installed TurkicLex layers and downloads the
+            open one if there is none, ``False`` works without; also a
+            :class:`turkicnlp.Lexicon` or a list of layers.
     """
 
     SUPPORTED_LANGS = list(_LANG_SUFFIX_MAP.keys())
@@ -1319,6 +1324,7 @@ class MorphemeTokenizer:
         use_gpu: bool = False,
         script: Optional[str] = None,
         cache_size: int = 500_000,
+        lexicon: object = None,
     ) -> None:
         if lang not in _LANG_SUFFIX_MAP:
             raise ValueError(
@@ -1349,6 +1355,8 @@ class MorphemeTokenizer:
         self._neural_available = False
         self._hfst_analyzer = None  # ApertiumMorphProcessor instance
         self._hfst_available = False
+        self._lexicon_option = lexicon
+        self._lex = None
         self._loaded = False
         self._cache: dict[str, SegmentationResult] = {}
         self._cache_size = cache_size
@@ -1357,7 +1365,7 @@ class MorphemeTokenizer:
         self._base_cache_size = _BASE_CACHE_SIZE
 
     def load(self) -> None:
-        """Load the available backends (HFST transducer and/or neural morph model)."""
+        """Load the available backends (HFST transducer, neural morph model, lexicon)."""
         # 1. Try loading neural morph model
         try:
             from turkicnlp.processors.multilingual_morph_backend import (
@@ -1395,11 +1403,16 @@ class MorphemeTokenizer:
         except Exception as e:
             logger.debug("MorphemeTokenizer: HFST unavailable for %s: %s", self.lang, e)
 
-        if not self._neural_available and not self._hfst_available:
+        # 3. TurkicLex lexicon (needs no extra packages)
+        from turkicnlp.lexicon import find_lexicon
+
+        self._lex = find_lexicon(self.lang, self._lexicon_option, download=True)
+
+        if not self._neural_available and not self._hfst_available and self._lex is None:
             raise RuntimeError(
                 f"MorphemeTokenizer: no backend available for '{self.lang}'. "
                 "Install turkicnlp[transformers] for neural model, or "
-                "turkicnlp[hfst] and run turkicnlp.download() for HFST."
+                "turkicnlp[hfst] and run turkicnlp.download() for HFST or the lexicon."
             )
 
         self._loaded = True
@@ -1517,7 +1530,18 @@ class MorphemeTokenizer:
         if neural and (hfst_best is None or _n_unknown(hfst_best[0]) > 0):
             neural_best = self._segment_neural(word, neural)
 
-        if hfst_best and (neural_best is None
+        # Listed forms of the lexicon, for words the analysers don't explain
+        lex_best = None
+        unexplained = min((_n_unknown(b[0]) for b in (hfst_best, neural_best) if b), default=99)
+        if unexplained > 0:
+            lex_best = self._segment_lexicon(word)
+            if lex_best and _n_unknown(lex_best[0]) >= unexplained:
+                lex_best = None
+
+        if lex_best:
+            morphemes, upos, feats = lex_best
+            source = "lexicon"
+        elif hfst_best and (neural_best is None
                           or _n_unknown(hfst_best[0]) <= _n_unknown(neural_best[0])):
             morphemes, upos, _ = hfst_best
             feats = neural["feats"] if neural else "_"
@@ -1603,8 +1627,35 @@ class MorphemeTokenizer:
                     return morphemes_v, "VERB", feats
         return morphemes, upos, feats
 
+    def _segment_lexicon(self, word: str):
+        """Segmentation from the lemma and features that TurkicLex lists for the word."""
+        if self._lex is None:
+            return None
+        from turkicnlp.processors.lexicon import lemma_text
+
+        best = None
+        for a in self._lex.analyze(word)[:4]:
+            if a.upos in ("X", "SYM"):
+                continue
+            lemma = lemma_text(a, self._lex, model_spelling=self._uzbek_latin)
+            morphs = min(
+                (
+                    _segment_by_ud_features(
+                        word,
+                        _find_stem_boundary(word, lemma, self.lang, a.upos, extend_linking_vowel=extend),
+                        a.upos, a.feats, self._suffix_table, self._phon, self._script,
+                        self._allowed_keys(a.upos),
+                    )
+                    for extend in (True, False)
+                ),
+                key=_n_unknown,
+            )
+            if best is None or _n_unknown(morphs) < _n_unknown(best[0]):
+                best = (morphs, a.upos, a.feats)
+        return best
+
     def _is_lexical_base(self, base: str, verb: bool) -> bool:
-        """True if the transducer analyses *base* as a bare verb stem / noun or adjective."""
+        """True if the transducer or the lexicon knows *base* as a verb stem / noun or adjective."""
         key = (base, verb)
         cached = self._base_cache.get(key)
         if cached is not None:
@@ -1622,6 +1673,17 @@ class MorphemeTokenizer:
                         break
             except Exception:  # noqa: BLE001
                 ok = False
+        if not ok and self._lex is not None and not self._hfst_available and len(base) >= 3:
+            from turkicnlp.lexicon import GUESSES
+            from turkicnlp.lexicon.keys import fold_key
+            from turkicnlp.processors.lexicon import lemma_text
+
+            wanted = ("VERB",) if verb else ("NOUN", "ADJ")
+            ok = any(
+                a.upos in wanted and a.kind not in GUESSES
+                and fold_key(lemma_text(a, self._lex), self.lang) == fold_key(base, self.lang)
+                for a in self._lex.analyze(base)
+            )
         self._base_cache[key] = ok
         if len(self._base_cache) > self._base_cache_size:
             self._base_cache.popitem(last=False)
@@ -1629,7 +1691,7 @@ class MorphemeTokenizer:
 
     def _split_derivation(self, morphemes: list[Morpheme], upos: str) -> list[Morpheme]:
         """Split derivational suffixes off the stem when the base is a known word."""
-        if not morphemes or morphemes[0].label != "STEM" or not self._hfst_available:
+        if not morphemes or morphemes[0].label != "STEM" or not (self._hfst_available or self._lex):
             return morphemes
         is_verb = upos in ("VERB", "AUX")
         if upos not in ("VERB", "AUX", "NOUN", "ADJ"):
@@ -1782,6 +1844,8 @@ class MorphemeTokenizer:
             backends.append("neural")
         if self._hfst_available:
             backends.append("hfst")
+        if self._lex is not None:
+            backends.append("lexicon")
         return (
             f"MorphemeTokenizer(lang={self.lang!r}, script={self._script!r}, "
             f"backends=[{', '.join(backends)}])"

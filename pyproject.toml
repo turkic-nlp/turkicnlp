@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "turkicnlp"
-version = "0.5.0"
+version = "0.6.0"
 description = "NLP toolkit for Turkic languages"
 readme = "README.md"
 license = "Apache-2.0"
@@ -15,7 +15,7 @@ authors = [
 keywords = [
     "nlp", "toolkit", "turkic", "kazakh", "turkish", "turkmen", "uzbek", "azerbaijani",
     "kyrgyz", "tatar", "uyghur", "stanza", "linguistics",
-    "morphology", "pos-tagging", "dependency-parsing", "asr", "ner", "machine-translation", "embeddings"
+    "morphology", "lexicon", "dictionary", "lemmatizer", "pos-tagging", "dependency-parsing", "asr", "ner", "machine-translation", "embeddings"
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -89,7 +89,8 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/turkic-nlp/turkicnlp"
-Documentation = "https://github.com/turkic-nlp/turkicnlp#readme"
+Documentation = "https://github.com/turkic-nlp/turkicnlp/blob/main/docs/README.md"
+Changelog = "https://github.com/turkic-nlp/turkicnlp/blob/main/CHANGELOG.md"
 Repository = "https://github.com/turkic-nlp/turkicnlp"
 Issues = "https://github.com/turkic-nlp/turkicnlp/issues"
 

@@ -2,7 +2,30 @@
 
 All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI](https://pypi.org/project/turkicnlp/).
 
-## 0.5.0 (unreleased)
+## 0.6.0
+
+### Added
+
+- **Lexicon**: `turkicnlp.Lexicon(lang)` looks up a word, in any inflected form and script, in
+  [TurkicLex](https://github.com/turkic-nlp/turkic-lex): lemma, part of speech, features, translations, senses, forms,
+  cognates, frequency. All 24 languages, no extra package. The data is downloaded on first use, one SQLite file per
+  language and licence layer (`open` CC BY-SA 4.0 by default; `gpl` and `nc` on request), and opened in milliseconds.
+- Pipeline processor `lexicon`, which attaches the entries to every word (`word.entries`).
+- **Dictionary lemmatizer** (`lemma_backend="dictionary"`) for all 24 languages; the default for Iranian Azerbaijani and
+  Old Turkic, which had none.
+- `turkicnlp.download(lang, processors=["lexicon"], lexicon_layers=[...])`.
+- `docs/` with one page per component.
+
+### Changed
+
+- The lexicon is used by default: Apertium takes it for words that the transducer doesn't know and prefers readings that
+  dictionaries list; Stanza and Glot500 lemmas that are no words are replaced with the listed lemma; the
+  `MorphemeTokenizer` uses it for words that the analysers don't explain, and works with it alone. `lexicon=False` in
+  `Pipeline` or `MorphemeTokenizer`, or `TURKICNLP_LEXICON=off`, gives the behaviour of 0.5.0.
+- `turkicnlp.download(lang)` also downloads the open lexicon (0.1 to 80 MB, Turkish is the largest).
+- The README is shorter; its details moved to `docs/`.
+
+## 0.5.0
 
 ### Added
 

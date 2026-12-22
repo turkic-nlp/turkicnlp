@@ -19,6 +19,7 @@ from typing import Any, ClassVar, Optional
 
 from turkicnlp.models.document import Document, Sentence, Span, Token, Word
 from turkicnlp.processors.base import Processor
+from turkicnlp.processors.lexicon import in_model_spelling, lexicon_of, refine_lemma
 from turkicnlp.resources.registry import ModelRegistry
 
 logger = logging.getLogger(__name__)
@@ -33,11 +34,11 @@ _LANG_MAP: dict[str, str] = {
     "uig": "ug",   # UD treebank: UDT
     "kir": "ky",   # UD treebank: KTMU
     "ota": "ota",  # UD treebank: BOUN
-    "aze": "az",   # Custom-trained (training data: README, "Stanza/UD Model Details")
-    "uzb": "uz",   # Custom-trained (training data: README, "Stanza/UD Model Details")
-    "tuk": "tk",   # Custom-trained (training data: README, "Stanza/UD Model Details")
-    "tat": "tt",   # Custom-trained (training data: README, "Stanza/UD Model Details")
-    "bak": "ba",   # Custom-trained (training data: README, "Stanza/UD Model Details")
+    "aze": "az",   # Custom-trained (training data: docs/stanza.md, "Stanza/UD Model Details")
+    "uzb": "uz",   # Custom-trained (training data: docs/stanza.md, "Stanza/UD Model Details")
+    "tuk": "tk",   # Custom-trained (training data: docs/stanza.md, "Stanza/UD Model Details")
+    "tat": "tt",   # Custom-trained (training data: docs/stanza.md, "Stanza/UD Model Details")
+    "bak": "ba",   # Custom-trained (training data: docs/stanza.md, "Stanza/UD Model Details")
 }
 
 # Languages with custom-trained Stanza models (not from official Stanza hub).
@@ -687,7 +688,8 @@ class StanzaPOSTagger(Processor):
 class StanzaLemmatizer(Processor):
     """Stanza-backed lemmatizer.
 
-    Uses Stanza's neural lemmatizer trained on UD treebank data.
+    Uses Stanza's neural lemmatizer trained on UD treebank data. Lemmas that are no
+    words are replaced with the one the TurkicLex lexicon lists, if it is available.
     """
 
     NAME = "lemma"
@@ -698,15 +700,19 @@ class StanzaLemmatizer(Processor):
         _require_stanza()
         _get_stanza_lang(self.lang)
         self._use_gpu = self.config.get("use_gpu", False)
+        self._lex = lexicon_of(self)
         self._loaded = True
 
     def process(self, doc: Document) -> Document:
         self.check_requirements(doc)
         stanza_doc = _run_stanza(doc, self._use_gpu)
+        spelling = in_model_spelling(doc)
 
         for sent, stanza_sent in zip(doc.sentences, stanza_doc.sentences):
             for word, stanza_word in zip(sent.words, stanza_sent.words):
-                word.lemma = stanza_word.lemma
+                word.lemma = refine_lemma(
+                    self._lex, word.text, stanza_word.lemma, word.upos or stanza_word.upos, spelling
+                )
 
         doc._processor_log.append("lemma:stanza")
         return doc

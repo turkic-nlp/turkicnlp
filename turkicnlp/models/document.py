@@ -36,6 +36,8 @@ class Word:
         start_char: Character offset start in original text.
         end_char: Character offset end in original text.
         script: Script of this word if different from document default.
+        entries: TurkicLex dictionary entries (:class:`turkicnlp.lexicon.Entry`), set by the
+            ``lexicon`` processor.
     """
 
     id: int
@@ -52,6 +54,7 @@ class Word:
     start_char: Optional[int] = None
     end_char: Optional[int] = None
     script: Optional[str] = None
+    entries: Optional[list] = field(default=None, repr=False, compare=False)
 
     _provenance: dict = field(default_factory=dict, repr=False)
 

@@ -29,6 +29,7 @@ PROCESSOR_ORDER: list[str] = [
     "pos",
     "feats",
     "lemma",
+    "lexicon",
     "depparse",
     "ner",
     "embeddings",
@@ -42,8 +43,11 @@ PROCESSOR_ORDER: list[str] = [
 # explicitly, e.g. ``Pipeline("kaz", processors=["tokenize", "translate"])``.
 OPTIONAL_PROCESSORS: frozenset[str] = frozenset(
     {"asr", "translate", "embeddings", "sentiment", "sp_tokenize", "morpheme_tokenize", "langid",
-     "spellcheck"}
+     "spellcheck", "lexicon"}
 )
+
+# Processors that check their lemmas against the TurkicLex lexicon.
+LEXICON_USERS: frozenset[str] = frozenset({"morph", "morph_neural", "lemma", "lexicon"})
 
 
 # Word fields and the annotation layer (``Processor.PROVIDES``) that writes them.
@@ -135,7 +139,10 @@ class Pipeline:
         model_dir: Override default model directory.
         use_gpu: Whether to use GPU for neural processors.
         **processor_configs: Per-processor config overrides
-            (e.g. ``morph_backend="apertium"``).
+            (e.g. ``morph_backend="apertium"``). ``lexicon=False`` switches the
+            TurkicLex lexicon off in all processors, ``lexicon=["open", "nc"]``
+            chooses its licence layers; ``lemma_lexicon=...`` does so for one
+            processor.
     """
 
     def __init__(
@@ -385,6 +392,10 @@ class Pipeline:
             for key, value in self._processor_configs.items():
                 if key.startswith("llm_"):
                     config[key] = value
+            if "lexicon" in self._processor_configs:
+                config["lexicon"] = self._processor_configs["lexicon"]
+            if proc_name in LEXICON_USERS:
+                config["lexicon_download"] = True
             prefix = f"{proc_name}_"
             for key, value in self._processor_configs.items():
                 if key.startswith(prefix) and key != backend_key:
@@ -700,6 +711,7 @@ class Pipeline:
     @property
     def license_info(self) -> dict:
         """Return license information for all loaded components."""
+        from turkicnlp.lexicon import LAYER_LICENSES
         from turkicnlp.processors.morphology import ApertiumMorphProcessor
 
         info: dict = {"library": "Apache-2.0", "components": {}}
@@ -711,6 +723,12 @@ class Pipeline:
                 }
             else:
                 info["components"][proc.NAME] = {"license": "Apache-2.0"}
+            lex = getattr(proc, "_lex", None)
+            if lex is not None:
+                info["components"]["lexicon"] = {
+                    "license": " / ".join(LAYER_LICENSES[y] for y in lex.layers),
+                    "note": "TurkicLex data downloaded separately; not bundled with library",
+                }
         return info
 
     def __repr__(self) -> str:
