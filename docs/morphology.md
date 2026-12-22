@@ -4,16 +4,16 @@
 
 Four backends give lemmas, parts of speech and features. All of them can use the [TurkicLex lexicon](lexicon.md).
 
-| Backend | Gives | Needs | Languages |
-|---|---|---|---|
-| `morph=apertium` | lemma, UPOS, features | `turkicnlp[hfst]` (Linux, macOS) | 20 |
-| `lemma=stanza` | lemma | `turkicnlp[stanza]` | 9 |
-| `morph_neural`, `lemma=multilingual_glot500_morph` | lemma, UPOS, features | `turkicnlp[transformers]` | 22 |
-| `lemma=dictionary` | lemma | nothing | 24 |
+| Backend | Gives | Languages |
+|---|---|---|
+| `morph=apertium` | lemma, UPOS, features | 20 |
+| `lemma=stanza` | lemma | 9 |
+| `morph_neural`, `lemma=multilingual_glot500_morph` | lemma, UPOS, features | 22 |
+| `lemma=dictionary` | lemma | 24 |
 
 ## Dictionary lemmatizer
 
-`lemma_backend="dictionary"` looks every word up in the lexicon. It needs no extra package and no tagger, opens in
+`lemma_backend="dictionary"` looks every word up in the lexicon. It needs no neural model and no tagger, opens in
 milliseconds and is the default lemmatizer of Iranian Azerbaijani and Old Turkic, which have no other.
 
 ```python
@@ -69,7 +69,7 @@ processor.
 
 ## Neural Morphological Analyzer & Lemmatizer (Glot500)
 
-The multilingual Glot500-based morph model provides UPOS tagging, UD morphological features, and lemmatization for 23 Turkic languages. Requires `pip install "turkicnlp[transformers]"`.
+The multilingual Glot500-based morph model provides UPOS tagging, UD morphological features, and lemmatization for 23 Turkic languages.
 
 ```python
 import turkicnlp

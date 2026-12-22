@@ -1,14 +1,14 @@
 """
 Automatic speech recognition (ASR) for Turkic languages.
 
-Wraps Meta's Omnilingual ASR models (``omniASR_LLM_1B`` by default,
-https://huggingface.co/facebook/omniASR-LLM-1B) behind the TurkicNLP
-conventions:
+Runs Meta's Omnilingual ASR models (``omniASR_LLM_1B`` by default,
+https://huggingface.co/hf-audio/omniasr-llm-1b-v2) with Hugging Face
+``transformers``, behind the TurkicNLP conventions:
 
 * languages are given as TurkicNLP ISO 639-3 codes (``kaz``, ``uzb``, ...)
   and mapped to Omnilingual ``{code}_{script}`` language tokens;
 * only the Turkic languages covered by TurkicNLP are accepted, and each is
-  checked against the model's ``supported_langs`` list when it is used;
+  checked against the model's language tokens when it is used;
 * transcripts are returned in the language's primary TurkicNLP script (or a
   requested one), using the toolkit's transliterator when the model writes a
   language in another script (e.g. Karakalpak and Crimean Tatar are produced
@@ -28,15 +28,16 @@ Usage::
     nlp = turkicnlp.Pipeline("kaz", processors=["asr", "tokenize", "pos"])
     doc = nlp.from_audio("kaz_audio.wav")
 
-Requires ``pip install turkicnlp[asr]`` (Python 3.10-3.12, ``libsndfile``).
-Model weights are downloaded by fairseq2 on first use and cached in
-``~/.cache/fairseq2/assets/``.
+Model weights are downloaded from Hugging Face on first use and kept in
+``~/.turkicnlp/models/huggingface/``.
 """
 
 from __future__ import annotations
 
 import io
 import logging
+import math
+import re
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -47,6 +48,8 @@ from turkicnlp.scripts import Script, get_script_config
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL_CARD = "omniASR_LLM_1B"
+#: Sample rate of the model input.
+MODEL_SAMPLE_RATE = 16000
 #: Omnilingual ASR rejects (non-streaming) inputs longer than this.
 MAX_AUDIO_SECONDS = 40.0
 #: Default maximum segment length used when splitting long audio.
@@ -56,7 +59,7 @@ DEFAULT_SEGMENT_SECONDS = 30.0
 # TurkicNLP language -> Omnilingual ASR language tokens
 # ---------------------------------------------------------------------------
 # For each TurkicNLP language: TurkicNLP script -> candidate Omnilingual codes
-# (first candidate present in ``supported_langs`` wins). The first script is
+# (first candidate that the model has a token for wins). The first script is
 # used when the requested output script has no model code of its own; the
 # output is then transliterated with the TurkicNLP transliterator.
 OMNIASR_LANG_CODES: dict[str, dict[str, list[str]]] = {
@@ -103,45 +106,81 @@ _CODE_TO_LANG: dict[str, tuple[str, str]] = {
     for code in codes
 }
 
-_SUPPORTED_LANGS_CACHE: Optional[frozenset[str]] = None
-_PIPELINE_CACHE: dict[tuple[str, str, str], Any] = {}
-_PIPELINE_LOCK = threading.Lock()
+_PROCESSOR_CACHE: dict[str, Any] = {}
+_ENGINE_CACHE: dict[tuple[str, str, str], Any] = {}
+_LOCK = threading.RLock()
 
 AudioInput = Union[str, Path, bytes, dict, Any]
 
-
-def _require_omniasr() -> None:
-    try:
-        import omnilingual_asr  # noqa: F401
-    except ImportError as exc:
-        raise ImportError(
-            "Speech recognition requires the `omnilingual-asr` package "
-            "(Python 3.10-3.12 and libsndfile). Install with: "
-            "pip install turkicnlp[asr]"
-        ) from exc
+_MODEL_CARD = re.compile(r"omniasr_(llm|ctc)_(300m|1b|3b|7b)(_v2)?", re.IGNORECASE)
+_LANG_TOKEN = re.compile(r"<\|lang:(\w+)\|>")
 
 
-def omniasr_supported_langs() -> frozenset[str]:
-    """Return the language tokens supported by the installed Omnilingual ASR.
+def resolve_model(model_card: str) -> str:
+    """Hugging Face repository of an Omnilingual model card.
 
-    Reads ``omnilingual_asr.models.wav2vec2_llama.lang_ids.supported_langs``
-    once and caches it.
+    ``omniASR_LLM_1B`` (or ``omniASR_LLM_1B_v2``) -> ``hf-audio/omniasr-llm-1b-v2``.
+    Repository names and local folders are returned unchanged.
     """
-    global _SUPPORTED_LANGS_CACHE
-    if _SUPPORTED_LANGS_CACHE is None:
-        _require_omniasr()
-        from omnilingual_asr.models.wav2vec2_llama.lang_ids import supported_langs
+    card = str(model_card)
+    match = _MODEL_CARD.fullmatch(card)
+    if match:
+        return f"hf-audio/omniasr-{match[1]}-{match[2]}-v2".lower()
+    if "/" in card or Path(card).is_dir():
+        return card
+    raise ValueError(
+        f"Unknown speech recognition model '{model_card}'. Use omniASR_LLM_300M, _1B, _3B or _7B, "
+        "omniASR_CTC_300M, _1B, _3B or _7B, or a Hugging Face repository with such a model."
+    )
 
-        _SUPPORTED_LANGS_CACHE = frozenset(supported_langs)
-    return _SUPPORTED_LANGS_CACHE
+
+def _load_options(repo: str) -> dict[str, Any]:
+    if Path(repo).is_dir():
+        return {}
+    from turkicnlp.resources.registry import ModelRegistry
+
+    return {"cache_dir": str(ModelRegistry.default_dir() / "huggingface" / repo.replace("/", "--"))}
+
+
+def _get_processor(repo: str) -> Any:
+    """Tokenizer and audio preparation of a model (small files, loaded once)."""
+    with _LOCK:
+        if repo not in _PROCESSOR_CACHE:
+            try:
+                from transformers import OmniASRProcessor  # noqa: F401
+            except ImportError as exc:
+                raise ImportError(
+                    "Speech recognition requires `transformers` 5.24 or later. "
+                    "Install it with: pip install -U transformers (not available for Macs with "
+                    "Intel processors)."
+                ) from exc
+            from transformers import AutoProcessor
+
+            _PROCESSOR_CACHE[repo] = AutoProcessor.from_pretrained(repo, **_load_options(repo))
+        return _PROCESSOR_CACHE[repo]
+
+
+def omniasr_supported_langs(model_card: str = DEFAULT_MODEL_CARD) -> Optional[frozenset[str]]:
+    """Language codes (lower case, ``kaz_cyrl``) that a model has a token for.
+
+    ``None`` for the CTC models, which take no language. Downloads the
+    tokenizer of the model if it is not there yet.
+    """
+    vocab = _get_processor(resolve_model(model_card)).tokenizer.get_vocab()
+    codes = {m[1].lower() for m in map(_LANG_TOKEN.fullmatch, vocab) if m} - {"auto"}
+    return frozenset(codes) or None
+
+
+def _has_token(code: str, supported: Optional[frozenset[str]]) -> bool:
+    return supported is None or code.lower() in supported
 
 
 def list_asr_languages(check_model: bool = False) -> dict[str, dict[str, str]]:
     """List TurkicNLP languages with speech recognition support.
 
     Args:
-        check_model: If ``True``, keep only codes present in the installed
-            model's ``supported_langs`` (requires ``omnilingual-asr``).
+        check_model: If ``True``, keep only codes that the default model has a
+            token for (downloads its tokenizer).
 
     Returns:
         ``{lang: {script: omnilingual_code}}`` with the code that would be used.
@@ -150,7 +189,7 @@ def list_asr_languages(check_model: bool = False) -> dict[str, dict[str, str]]:
     result: dict[str, dict[str, str]] = {}
     for lang, scripts in OMNIASR_LANG_CODES.items():
         for script, codes in scripts.items():
-            usable = [c for c in codes if supported is None or c in supported]
+            usable = [c for c in codes if _has_token(c, supported)]
             if usable:
                 result.setdefault(lang, {})[script] = usable[0]
     return result
@@ -200,6 +239,7 @@ def resolve_asr_language(
     lang: str,
     script: Optional[str] = None,
     check_model: bool = True,
+    model_card: str = DEFAULT_MODEL_CARD,
 ) -> tuple[str, str, str]:
     """Map a TurkicNLP language to an Omnilingual ASR language token.
 
@@ -208,7 +248,8 @@ def resolve_asr_language(
             covered Turkic language (``kaz_Cyrl``).
         script: Desired output script (``Latn``, ``Cyrl``, ``Arab``); defaults
             to the language's primary TurkicNLP script.
-        check_model: Verify the token against the model's ``supported_langs``.
+        check_model: Check that the model has a token for the language.
+        model_card: Model to check.
 
     Returns:
         ``(turkicnlp_lang, omnilingual_code, model_script)``.
@@ -224,10 +265,8 @@ def resolve_asr_language(
                 f"by TurkicNLP. Covered: {sorted(_CODE_TO_LANG)}"
             )
         base, code_script = _CODE_TO_LANG[lang]
-        if check_model:
-            supported = omniasr_supported_langs()
-            if lang not in supported:
-                raise ValueError(f"'{lang}' is not supported by the installed Omnilingual ASR model.")
+        if check_model and not _has_token(lang, omniasr_supported_langs(model_card)):
+            raise ValueError(f"'{lang}' is not supported by the model {model_card}.")
         return base, lang, code_script
 
     if lang in UNSUPPORTED_ASR_LANGS:
@@ -244,14 +283,14 @@ def resolve_asr_language(
     scripts = OMNIASR_LANG_CODES[lang]
     target = script or str(get_script_config(lang).primary)
     order = ([target] if target in scripts else []) + [s for s in scripts if s != target]
-    supported = omniasr_supported_langs() if check_model else None
+    supported = omniasr_supported_langs(model_card) if check_model else None
     for scr in order:
         for code in scripts[scr]:
-            if supported is None or code in supported:
+            if _has_token(code, supported):
                 return lang, code, scr
     raise ValueError(
         f"None of the Omnilingual codes for '{lang}' "
-        f"({[c for cs in scripts.values() for c in cs]}) are supported by the installed model."
+        f"({[c for cs in scripts.values() for c in cs]}) are supported by the model {model_card}."
     )
 
 
@@ -299,23 +338,12 @@ def load_audio(audio: AudioInput, sample_rate: Optional[int] = None) -> tuple[An
         source = io.BytesIO(bytes(audio)) if isinstance(audio, (bytes, bytearray)) else str(audio)
         try:
             import soundfile as sf
-
-            data, sr = sf.read(source, dtype="float32", always_2d=False)
-            return _to_mono_float(data), int(sr)
-        except ImportError:
-            pass
-        try:
-            import torchaudio
-
-            if isinstance(source, io.BytesIO):
-                source.seek(0)
-            wav, sr = torchaudio.load(source)
-            return _to_mono_float(wav.numpy()), int(sr)
         except ImportError as exc:
             raise ImportError(
-                "Decoding audio files requires `soundfile` (pip install soundfile) "
-                "or `torchaudio`."
+                "Decoding audio files requires `soundfile` (pip install soundfile)."
             ) from exc
+        data, sr = sf.read(source, dtype="float32", always_2d=False)
+        return _to_mono_float(data), int(sr)
 
     # numpy array / torch tensor / list
     if sample_rate is None:
@@ -323,6 +351,31 @@ def load_audio(audio: AudioInput, sample_rate: Optional[int] = None) -> tuple[An
     if hasattr(audio, "detach"):
         audio = audio.detach().cpu().numpy()
     return _to_mono_float(audio), int(sample_rate)
+
+
+def resample(waveform: Any, sample_rate: int, target_rate: int = MODEL_SAMPLE_RATE) -> Any:
+    """Change the sample rate of a mono waveform (band-limited, windowed sinc)."""
+    import numpy as np
+
+    if sample_rate == target_rate or len(waveform) == 0:
+        return np.asarray(waveform, dtype=np.float32)
+    import torch
+
+    divisor = math.gcd(int(sample_rate), int(target_rate))
+    orig, new = int(sample_rate) // divisor, int(target_rate) // divisor
+    # Low-pass filter just below the lower Nyquist frequency, 6 zero crossings wide
+    # (the defaults of torchaudio.functional.resample).
+    cutoff = min(orig, new) * 0.99
+    width = math.ceil(6 * orig / cutoff)
+    offsets = torch.arange(-width, width + orig, dtype=torch.float64) / orig
+    t = torch.arange(0, -new, -1, dtype=torch.float64)[:, None] / new + offsets
+    t = (t * cutoff).clamp(-6, 6)
+    kernel = torch.sinc(t) * torch.cos(t * math.pi / 12) ** 2 * cutoff / orig
+    audio = torch.as_tensor(np.asarray(waveform, dtype=np.float32))
+    padded = torch.nn.functional.pad(audio, (width, width + orig))
+    out = torch.nn.functional.conv1d(padded[None, None], kernel[:, None].float(), stride=orig)
+    length = math.ceil(new * len(audio) / orig)
+    return out.transpose(1, 2).reshape(-1)[:length].numpy()
 
 
 def split_audio(
@@ -392,46 +445,72 @@ def _resolve_device_and_dtype(device: Optional[str], dtype: str) -> tuple[Any, A
     return dev, torch_dtype, str(dtype)
 
 
-def _get_pipeline(
-    model_card: str, device: Optional[str], dtype: str, low_memory: bool = True
-) -> Any:
-    """Load (or reuse) an ``ASRInferencePipeline``; one model serves all languages.
+class _Engine:
+    """An Omnilingual ASR model with its processor."""
 
-    With ``low_memory`` the checkpoint is memory-mapped instead of read into
-    RAM before the weights are copied into the model. ``ASRInferencePipeline``
-    itself always reads the whole checkpoint (9 GB for ``omniASR_LLM_1B``), so
-    together with the model the peak exceeds 16 GB; memory-mapping keeps the
-    peak close to the size of the model in the chosen dtype.
-    """
-    _require_omniasr()
-    dev, torch_dtype, dtype_name = _resolve_device_and_dtype(device, dtype)
-    key = (model_card, dev, dtype_name)
-    with _PIPELINE_LOCK:
-        return _load_pipeline_locked(key, model_card, dev, torch_dtype, dtype_name, low_memory)
+    def __init__(self, repo: str, device: str, dtype: Any) -> None:
+        from transformers import AutoConfig, OmniASRForConditionalGeneration, OmniASRForCTC
 
+        self.processor = _get_processor(repo)
+        options = _load_options(repo)
+        self.is_ctc = AutoConfig.from_pretrained(repo, **options).model_type == "omniasr_ctc"
+        model_class = OmniASRForCTC if self.is_ctc else OmniASRForConditionalGeneration
+        self.model = model_class.from_pretrained(repo, dtype=dtype, **options).to(device).eval()
 
-def _load_pipeline_locked(key, model_card, dev, torch_dtype, dtype_name, low_memory):
-    if key not in _PIPELINE_CACHE:
-        from omnilingual_asr.models.inference.pipeline import ASRInferencePipeline
+    def transcribe(
+        self, segments: list[dict], lang: Sequence[Optional[str]], batch_size: int = 2
+    ) -> list[str]:
+        """Text of each ``{"waveform", "sample_rate"}`` segment."""
+        texts: list[str] = []
+        for i in range(0, len(segments), max(1, batch_size)):
+            waves = [resample(s["waveform"], s["sample_rate"]) for s in segments[i:i + batch_size]]
+            # The convolutions of the encoder need at least 25 ms.
+            waves = [_pad(w, MODEL_SAMPLE_RATE // 20) for w in waves]
+            texts += self._decode(waves, list(lang[i:i + batch_size]))
+        return texts
 
-        logger.info("Loading Omnilingual ASR model %s on %s (%s)", model_card, dev, dtype_name)
-        if low_memory:
-            import torch
-            from fairseq2.data.tokenizers.hub import load_tokenizer
-            from fairseq2.models.hub import load_model
+    def _decode(self, waves: list[Any], langs: list[Optional[str]]) -> list[str]:
+        import torch
 
-            model = load_model(
-                model_card, device=torch.device(dev), dtype=torch_dtype, mmap=True
-            )
-            tokenizer = load_tokenizer(model_card)
-            _PIPELINE_CACHE[key] = ASRInferencePipeline(
-                None, model=model, tokenizer=tokenizer, device=dev, dtype=torch_dtype
-            )
+        if self.is_ctc:
+            inputs = self.processor(waves, sampling_rate=MODEL_SAMPLE_RATE)
         else:
-            _PIPELINE_CACHE[key] = ASRInferencePipeline(
-                model_card=model_card, device=dev, dtype=torch_dtype
+            inputs = self.processor.apply_transcription_request(
+                audio=waves,
+                language=langs,
+                processor_kwargs={"audio_kwargs": {"sampling_rate": MODEL_SAMPLE_RATE}},
             )
-    return _PIPELINE_CACHE[key]
+        inputs = inputs.to(self.model.device, dtype=self.model.dtype)
+        with torch.inference_mode():
+            if self.is_ctc:
+                output = self.model.generate(**inputs)
+            else:
+                # Tokens are mostly single letters: leave room for fast speech, stop endless loops.
+                limits = [32 + 30 * len(w) // MODEL_SAMPLE_RATE for w in waves]
+                output = self.model.generate(
+                    **inputs, max_new_tokens=max(limits), do_sample=False
+                )[:, inputs["input_ids"].shape[1]:]
+                for row, limit in zip(output, limits):
+                    row[limit:] = self.processor.tokenizer.pad_token_id
+        return list(self.processor.decode(output, skip_special_tokens=True))
+
+
+def _pad(waveform: Any, length: int) -> Any:
+    import numpy as np
+
+    return waveform if len(waveform) >= length else np.pad(waveform, (0, length - len(waveform)))
+
+
+def _get_engine(model_card: str, device: Optional[str], dtype: str) -> _Engine:
+    """Load (or reuse) a model; one model serves all languages."""
+    repo = resolve_model(model_card)
+    dev, torch_dtype, dtype_name = _resolve_device_and_dtype(device, dtype)
+    key = (repo, dev, dtype_name)
+    with _LOCK:
+        if key not in _ENGINE_CACHE:
+            logger.info("Loading speech recognition model %s on %s (%s)", repo, dev, dtype_name)
+            _ENGINE_CACHE[key] = _Engine(repo, dev, torch_dtype)
+        return _ENGINE_CACHE[key]
 
 
 class SpeechRecognizer:
@@ -441,9 +520,10 @@ class SpeechRecognizer:
         lang: Default TurkicNLP language code (``kaz``, ``uzb``, ...). Can be
             overridden per call. ``None`` decodes without language
             conditioning (lower quality with LLM models).
-        model_card: Omnilingual model card, e.g. ``omniASR_LLM_1B`` (default),
+        model_card: Omnilingual model, e.g. ``omniASR_LLM_1B`` (default),
             ``omniASR_LLM_300M``, ``omniASR_LLM_7B`` or a CTC model
-            (``omniASR_CTC_1B``; CTC models ignore the language).
+            (``omniASR_CTC_1B``; CTC models ignore the language), or a Hugging
+            Face repository or folder with such a model.
         script: Output script (``Latn``, ``Cyrl``, ``Arab``); defaults to the
             language's primary TurkicNLP script.
         device: ``cuda``, ``cpu``, ... (default: CUDA if available).
@@ -452,10 +532,8 @@ class SpeechRecognizer:
         batch_size: Default number of audio segments per forward pass.
         max_segment_seconds: Longer audio is split into segments of at most
             this length (must stay below the model limit of 40 s).
-        check_model_langs: Validate language codes against the model's
-            ``supported_langs`` list.
-        low_memory: Memory-map the checkpoint while loading (recommended on
-            machines with 16 GB RAM or less).
+        check_model_langs: Check that the model has a token for the language.
+        low_memory: No longer used: checkpoints are always memory-mapped.
     """
 
     def __init__(
@@ -483,27 +561,25 @@ class SpeechRecognizer:
         self.batch_size = batch_size
         self.max_segment_seconds = max_segment_seconds
         self.check_model_langs = check_model_langs
-        self.low_memory = low_memory
-        self._pipeline: Any = None
+        self._engine: Any = None
+        resolve_model(model_card)       # fail early on an unknown model
         if lang is not None:
             # Fail early on languages outside TurkicNLP's ASR coverage; the
-            # check against the model's supported_langs happens at first use.
+            # check against the model's own tokens happens at first use.
             resolve_asr_language(lang, script, check_model=False)
 
     # -- setup ------------------------------------------------------------
     def load(self) -> "SpeechRecognizer":
         """Load the model now instead of on the first call."""
-        if self._pipeline is None:
-            self._pipeline = _get_pipeline(
-                self.model_card, self.device, self.dtype, self.low_memory
-            )
+        if self._engine is None:
+            self._engine = _get_engine(self.model_card, self.device, self.dtype)
         return self
 
     def _plan(self, lang: Optional[str], script: Optional[str]) -> _LangPlan:
         if lang is None:
             return _LangPlan(None, None, None, None)
         base, code, model_script = resolve_asr_language(
-            lang, script, check_model=self.check_model_langs
+            lang, script, check_model=self.check_model_langs, model_card=self.model_card
         )
         out_script = script or (
             model_script if "_" in lang else str(get_script_config(base).primary)
@@ -534,9 +610,8 @@ class SpeechRecognizer:
     ) -> Union[str, ASRResult, list[str], list[ASRResult]]:
         """Transcribe one or more audio inputs.
 
-        Mirrors ``ASRInferencePipeline.transcribe`` but takes TurkicNLP
-        language codes, accepts long audio, and returns text in TurkicNLP
-        scripts.
+        Takes TurkicNLP language codes, accepts long audio, and returns text in
+        TurkicNLP scripts.
 
         Args:
             audio: One input or a list of inputs (file paths, encoded bytes,
@@ -587,7 +662,7 @@ class SpeechRecognizer:
 
         if seg_audio:
             self.load()
-            texts = self._pipeline.transcribe(
+            texts = self._engine.transcribe(
                 seg_audio, lang=seg_langs, batch_size=batch_size or self.batch_size
             )
         else:
@@ -633,7 +708,7 @@ class SpeechRecognizer:
     def __repr__(self) -> str:
         return (
             f"SpeechRecognizer(lang={self.lang!r}, model_card={self.model_card!r}, "
-            f"loaded={self._pipeline is not None})"
+            f"loaded={self._engine is not None})"
         )
 
 

@@ -141,7 +141,7 @@ transliterated text.
 ```
 
 Notes:
-- Omnilingual ASR checkpoints are managed by fairseq2 and cached in `~/.cache/fairseq2/assets/`.
+- Omnilingual ASR models are kept under `~/.turkicnlp/models/huggingface/` too; they are downloaded when speech is recognized for the first time, not by `turkicnlp.download()`.
 - NLLB embeddings and translation use a shared Hugging Face model under `~/.turkicnlp/models/huggingface/`.
 - The NLLB model is downloaded once and reused across supported Turkic languages.
 - The Glot500 backbone is shared between the POS/DepParse and Morph analyzer models under `~/.turkicnlp/models/huggingface/`.

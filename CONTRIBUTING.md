@@ -38,7 +38,7 @@ missing examples in the [docs](docs/README.md) or the code samples.
 Please include:
 
 - the TurkicNLP version (`python -c "import turkicnlp; print(turkicnlp.__version__)"`), Python version and OS
-- which environment you use (text or speech + text, see [Installation](docs/installation.md))
+- your operating system and Python version
 - a minimal snippet, the input text, the output you got and the output you expected
 
 For linguistic errors, also give a gloss or translation and, if possible, a reference (grammar, dictionary, treebank).
@@ -49,23 +49,16 @@ For linguistic errors, also give a gloss or translation and, if possible, a refe
 git clone https://github.com/turkic-nlp/turkicnlp.git
 cd turkicnlp
 
-# Text environment (all text components)
-python3.10 -m venv venv
+python3 -m venv venv
 source venv/bin/activate
 pip install --upgrade pip
-pip install -e ".[all,dev]"
-
-# Optional: speech + text environment (separate, see docs/installation.md)
-python3.10 -m venv venv-asr
-source venv-asr/bin/activate
-pip install -e ".[all,asr,dev]"
+pip install -e ".[dev]"
 ```
 
-To reproduce the exact tested versions, install `requirements/lock-text.txt` or `requirements/lock-speech.txt`
-first and then `pip install -e .`.
+To reproduce the exact tested versions, install `requirements/lock.txt` first and then
+`pip install -e .`.
 
-Models are downloaded on first use into `~/.turkicnlp/models/` (Stanza models into `~/stanza_resources/`,
-Omnilingual ASR checkpoints into `~/.cache/fairseq2/assets/`).
+Models are downloaded on first use into `~/.turkicnlp/models/` (Stanza models into `~/stanza_resources/`).
 
 ## Project layout
 
@@ -150,9 +143,9 @@ change.
    `ProcessorRegistry.register("ner", "my_backend", MyNERProcessor)`. Guard optional dependencies with
    `try/except ImportError` so the core package still imports.
 3. If it is a new processor name, add it to `PROCESSOR_ORDER` in `pipeline.py`. If it downloads a large model or
-   needs an optional extra, also add it to `OPTIONAL_PROCESSORS` so `Pipeline(lang)` does not load it by default.
-4. Add catalog entries for the languages it supports, and an optional extra in `pyproject.toml` if it needs new
-   dependencies.
+   needs a separate installation, also add it to `OPTIONAL_PROCESSORS` so `Pipeline(lang)` does not load it by default.
+4. Add catalog entries for the languages it supports, and add new dependencies to `pyproject.toml`. They
+   must install without compiling on all supported Python versions and systems.
 5. Configuration reaches the processor as `Pipeline(..., <processor>_<key>=value)`. For example,
    `translate_tgt_lang="eng"` arrives as `self.config["tgt_lang"]`.
 6. Add tests with the model mocked (see `turkicnlp/tests/test_translate.py` and `turkicnlp/tests/test_asr.py`), a page in `docs/` with a
@@ -181,14 +174,13 @@ python -m pytest turkicnlp/tests/test_morphology.py -k fst   # a subset
 python -m pytest --cov=turkicnlp
 ```
 
-- The suite runs without downloading models: neural backends and the ASR model are mocked. Keep it that way, and mark
+- The suite runs without downloading models: neural backends are mocked, and the speech tests build tiny models with random weights. Keep it that way, and mark
   tests that need real models with `@pytest.mark.slow`.
-- Run the suite in both environments if you touch shared code (`pipeline.py`, `models/`, `processors/base.py`) or ASR.
 - Add a regression test for every bug you fix.
 
 ## Code style
 
-- Python ≥ 3.10 syntax with `from __future__ import annotations`, type hints on public functions, and Google-style
+- Python ≥ 3.11 syntax with `from __future__ import annotations`, type hints on public functions, and Google-style
   docstrings.
 - Format and lint before committing:
 
@@ -199,7 +191,7 @@ python -m pytest --cov=turkicnlp
   ```
 
   The line length is 100.
-- Import heavy libraries (torch, transformers, stanza, hfst, omnilingual_asr) lazily inside `load()`, so
+- Import heavy libraries (torch, transformers, stanza, pyhfst) lazily inside `load()`, so
   `import turkicnlp` stays fast and works with the core install.
 - Keep language data (tables, lexicons, rules) in `resources/` as JSON or per-language modules, not hard-coded in
   processors.
@@ -211,7 +203,7 @@ python -m pytest --cov=turkicnlp
 3. Keep each pull request focused. Include tests, update the page in `docs/` for user-visible changes, and update
    [ROADMAP.md](ROADMAP.md) if you complete or add an item.
 4. Describe what changed, how you tested it, and, for linguistic changes, before/after output for a few sentences.
-5. A maintainer reviews the pull request. CI must pass: installation tests across OS × Python × extras and `pytest -m "not slow"`.
+5. A maintainer reviews the pull request. CI must pass: installation tests across OS × Python and `pytest -m "not slow"`.
 
 ## Licensing
 

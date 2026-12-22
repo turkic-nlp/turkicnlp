@@ -81,7 +81,7 @@ Reference:
 
 Speech recognition uses Meta's Omnilingual ASR models:
 
-> [facebookresearch/omnilingual-asr](https://github.com/facebookresearch/omnilingual-asr), [facebook/omniASR-LLM-1B](https://huggingface.co/facebook/omniASR-LLM-1B)
+> [facebookresearch/omnilingual-asr](https://github.com/facebookresearch/omnilingual-asr), [hf-audio/omniasr-llm-1b-v2](https://huggingface.co/hf-audio/omniasr-llm-1b-v2)
 
 Reference:
 > Omnilingual ASR Team. 2025. *Omnilingual ASR: Open-Source Multilingual Speech Recognition for 1600+ Languages*.

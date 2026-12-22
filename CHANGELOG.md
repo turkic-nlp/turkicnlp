@@ -2,6 +2,25 @@
 
 All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI](https://pypi.org/project/turkicnlp/).
 
+## 0.6.1
+
+### Changed
+
+- **`pip install turkicnlp` installs all components**, speech recognition included, on Python 3.11 – 3.14, on Linux,
+  macOS and Windows, without compiling anything. The extras `all`, `asr`, `hfst`, `stanza`, `lid`, `translation` and
+  `transformers` still exist but add nothing.
+- **Python ≥ 3.11** is required (3.10 is no longer supported).
+- **Speech recognition runs with `transformers`** (≥ 5.24) instead of `omnilingual-asr`. `SpeechRecognizer` is used as
+  before and the model names stay the same, but they now stand for version 2 of the Omnilingual models: these are
+  downloaded again (9.1 GB for the default model, into `~/.turkicnlp/models/huggingface/`) and their output can differ.
+  Works on Windows; not on Macs with Intel processors. `low_memory` has no effect any more. The old models in
+  `~/.cache/fairseq2/assets/` are not used any more.
+- Apertium transducers are read with `pyhfst` instead of `hfst`, which has no builds for Python 3.13 or Windows. The
+  analyses are the same; Apertium morphology now also works on Windows.
+- Language identification reads the GlotLID model itself instead of using `fasttext-wheel`. The model file is no longer
+  loaded into memory as a whole.
+- `import turkicnlp` no longer imports torch, which took several seconds.
+
 ## 0.6.0
 
 ### Added

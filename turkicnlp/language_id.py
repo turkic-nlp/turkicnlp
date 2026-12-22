@@ -24,7 +24,7 @@ _LANG_CODE_OVERRIDES: dict[str, str] = {
 }
 
 
-# fastText's predict()/get_sentence_vector() reject text containing "\n";
+# get_sentence_vector() takes a single line of text;
 # all line/paragraph separators are mapped to plain spaces first.
 _LINE_BREAKS = str.maketrans({c: " " for c in "\n\r\v\f\x85\u2028\u2029"})
 
@@ -62,17 +62,12 @@ class LanguageDetection:
         repo_id: str = _DEFAULT_REPO_ID,
         filename: str = _DEFAULT_FILENAME,
     ) -> None:
-        try:
-            import fasttext
-        except ImportError as exc:
-            raise ImportError(
-                "GlotLID requires `fasttext`. Install with: pip install turkicnlp[lid]"
-            ) from exc
+        from turkicnlp.resources.fasttext_model import FastTextModel
 
         if model_path is None:
             model_path = self._download_model(repo_id, filename)
 
-        self.model = fasttext.load_model(model_path)
+        self.model = FastTextModel(model_path)
         self.output_matrix = self.model.get_output_matrix()
         self.labels = self.model.get_labels()
 
@@ -129,7 +124,7 @@ class LanguageDetection:
         except ImportError as exc:
             raise ImportError(
                 "Downloading GlotLID requires `huggingface_hub`. "
-                "Install with: pip install turkicnlp[lid]"
+                "Install with: pip install huggingface_hub"
             ) from exc
 
         cache_dir = ModelRegistry.default_dir() / "huggingface" / repo_id.replace("/", "--")

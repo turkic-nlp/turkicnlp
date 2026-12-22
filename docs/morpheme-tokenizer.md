@@ -8,9 +8,8 @@ allomorph tables (vowel harmony, consonant alternations, buffer consonants), and
 whole word, breaking ties by agreement with the neural (Glot500) lemma and part of speech. Derivational suffixes are
 split only when the transducer confirms the shorter stem. When the transducer has no usable reading, the neural
 analysis is segmented instead. For words that neither explains, the lemma and features that the
-[TurkicLex lexicon](lexicon.md) lists are used (`result.source == "lexicon"`). Requires
-`pip install "turkicnlp[hfst,transformers]"`; it also works with only one of the two or with the lexicon alone, with
-lower accuracy. `MorphemeTokenizer(lang, lexicon=False)` leaves the lexicon out.
+[TurkicLex lexicon](lexicon.md) lists are used (`result.source == "lexicon"`). It also
+works with only one of these sources, with lower accuracy. `MorphemeTokenizer(lang, lexicon=False)` leaves the lexicon out.
 
 On a 483-word test set covering 13 word categories in 20 languages, the hybrid segments 89% of the words exactly
 (Apertium only: 79%, neural only: 68%; measured with version 0.5.0, without the lexicon). The test set and the evaluation script are in the paper's companion

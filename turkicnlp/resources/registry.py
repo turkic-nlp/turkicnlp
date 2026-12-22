@@ -288,29 +288,22 @@ def _register_builtins() -> None:
     ProcessorRegistry.register("ner", "neural", NERProcessor)
     ProcessorRegistry.register("sentiment", "neural", SentimentProcessor)
 
-    # Multilingual Glot500 backend (requires torch + transformers)
-    try:
-        from turkicnlp.processors.multilingual_backend import (
-            MultilingualPOSTagger,
-            MultilingualDepParser,
-        )
-        ProcessorRegistry.register("pos", "multilingual_glot500_model", MultilingualPOSTagger)
-        ProcessorRegistry.register("depparse", "multilingual_glot500_model", MultilingualDepParser)
-    except ImportError:
-        pass  # torch/transformers not installed; multilingual backend unavailable
+    # Multilingual Glot500 backends
+    from turkicnlp.processors.multilingual_backend import (
+        MultilingualDepParser,
+        MultilingualPOSTagger,
+    )
+    from turkicnlp.processors.multilingual_morph_backend import (
+        MultilingualMorphAnalyzer,
+        MultilingualMorphFeats,
+        MultilingualMorphLemmatizer,
+    )
 
-    # Multilingual Glot500 morph analyzer backend (requires torch + transformers)
-    try:
-        from turkicnlp.processors.multilingual_morph_backend import (
-            MultilingualMorphAnalyzer,
-            MultilingualMorphFeats,
-            MultilingualMorphLemmatizer,
-        )
-        ProcessorRegistry.register("morph_neural", "multilingual_glot500_morph", MultilingualMorphAnalyzer)
-        ProcessorRegistry.register("feats", "multilingual_glot500_morph", MultilingualMorphFeats)
-        ProcessorRegistry.register("lemma", "multilingual_glot500_morph", MultilingualMorphLemmatizer)
-    except ImportError:
-        pass  # torch/transformers not installed; multilingual morph backend unavailable
+    ProcessorRegistry.register("pos", "multilingual_glot500_model", MultilingualPOSTagger)
+    ProcessorRegistry.register("depparse", "multilingual_glot500_model", MultilingualDepParser)
+    ProcessorRegistry.register("morph_neural", "multilingual_glot500_morph", MultilingualMorphAnalyzer)
+    ProcessorRegistry.register("feats", "multilingual_glot500_morph", MultilingualMorphFeats)
+    ProcessorRegistry.register("lemma", "multilingual_glot500_morph", MultilingualMorphLemmatizer)
     ProcessorRegistry.register("embeddings", "nllb", NLLBEmbeddingsProcessor)
     ProcessorRegistry.register("translate", "nllb", NLLBTranslateProcessor)
 

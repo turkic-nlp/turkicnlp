@@ -6,7 +6,7 @@ Universal Dependencies models for tokenization, MWT expansion, POS tagging,
 lemmatization, and dependency parsing.
 
 Stanza models are automatically downloaded on first use via ``stanza.download()``.
-Install with: ``pip install turkicnlp[stanza]``
+Needs ``stanza<1.12``.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ def _require_stanza() -> Any:
     except ImportError:
         raise ImportError(
             "Stanza is required for the 'stanza' backend. "
-            "Install it with: pip install turkicnlp[stanza]"
+            "Install it with: pip install 'stanza<1.12'"
         ) from None
 
 

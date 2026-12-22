@@ -47,7 +47,7 @@ class NLLBEmbeddingsProcessor(Processor):
         except ImportError as exc:
             raise ImportError(
                 "NLLB embeddings require `transformers` and `torch`. "
-                "Install with: pip install turkicnlp[transformers,torch]"
+                "Install with: pip install torch transformers"
             ) from exc
 
         self._torch = torch

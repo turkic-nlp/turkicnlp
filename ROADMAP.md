@@ -46,7 +46,7 @@ Items are grouped by area; inside each group they are roughly ordered by value f
 | NER | Stanza for Turkish and Kazakh; LLM backend for all languages |
 | Language ID | GlotLID, restricted to Turkic labels by default |
 | Translation / embeddings | NLLB-200 (600M), 11 languages |
-| Speech | Omnilingual ASR (`SpeechRecognizer`), 20 languages, separate environment |
+| Speech | Omnilingual ASR (`SpeechRecognizer`), 20 languages |
 | LLM components | `turkicnlp.llm`: OpenAI-compatible or local Hugging Face LLM as backend of `morph`, `ner`, `translate`, `sentiment`, `spellcheck`; LLM disambiguation of Apertium readings; `llm.ask()` (first version) |
 | Placeholders | the `neural` backends of `sentiment`, and the `neural` backends of `tokenize`, `pos`, `lemma`, `depparse`, `ner` are registered stubs |
 
@@ -61,9 +61,11 @@ Items are grouped by area; inside each group they are roughly ordered by value f
   - Kyrgyz *балалар* gets only a verb reading. **S–M**
 - [ ] **Morpheme-segmentation numbers are optimistic.** The test set was also used during development, and gold data for 9 languages is unverified. Add a held-out split and native-speaker checks (see 11). **M**
 - [ ] **SentencePiece boundary marker.** The default morpheme boundary character in `sp_tokenize` can collide with SentencePiece's `▁`. The current default is kept for compatibility, so pick a safe default before the first model release. **S**
-- [ ] **Two environments are needed.** Speech recognition pins torch 2.8 / numpy < 2 / transformers 4.x (through fairseq2), so it cannot share an environment with transformers 5.x. Revisit when `omnilingual-asr` relaxes its pins. **S**
 
 Fixed recently:
+
+- [x] **One environment for everything (version 0.6.1).** Speech recognition runs with `transformers` instead of
+  `omnilingual-asr`/fairseq2, which pinned old versions of torch and numpy.
 
 - [x] **Toolkit review (version 0.5.0)**, see [CHANGELOG.md](CHANGELOG.md) for the full list: default pipelines no longer
   select placeholder processors (crashed for crh, chv, gag, alt, tyv, kjh, klj); empty input; Old Turkic code points;
@@ -92,7 +94,7 @@ Fixed recently:
 - [ ] Old Turkic (`otk`): either add morphology/POS (e.g. from the Old Turkic UD treebank) or state clearly in the docs that `otk` is transliteration + tokenization only. **S**
 - [x] Stub backends are marked `IMPLEMENTED = False` and never selected by the pipeline itself.
 - [ ] Tagged releases on PyPI with release notes from `CHANGELOG.md`. **S**
-- [ ] ASR in CI (mocked tests already exist; add a job with the speech lock file). **S**
+- [x] ASR in CI (tiny random models with the real `transformers` classes).
 
 ## 4. Morphology, lemmas and lexicons
 

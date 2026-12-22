@@ -28,9 +28,9 @@ APOSTROPHE_SUFFIX_LANGS = frozenset({"tur", "aze", "crh", "gag", "ota"})
 
 
 class ApertiumMorphProcessor(Processor):
-    """Morphological analyzer using Apertium FST data loaded natively via ``hfst``.
+    """Morphological analyzer using Apertium FST data, loaded with ``pyhfst``.
 
-    The compiled ``.hfst`` transducer is loaded via the ``hfst`` Python package.
+    The compiled ``.hfst`` transducer is loaded via the ``pyhfst`` Python package.
     No system Apertium installation is required.
 
     License note:
@@ -51,8 +51,8 @@ class ApertiumMorphProcessor(Processor):
     ) -> None:
         super().__init__(lang, script, config)
         self.apertium_lang = self.config.get("apertium_lang", lang)
-        self._analyzer = None       # hfst.HfstTransducer
-        self._generator = None      # hfst.HfstTransducer (optional)
+        self._analyzer = None       # resources.fst.Transducer
+        self._generator = None      # resources.fst.Transducer (optional)
         self._tag_mapper = None
         self._to_fst_translit = None
         self._from_fst_translit = None
@@ -97,21 +97,13 @@ class ApertiumMorphProcessor(Processor):
                 f"Run: turkicnlp.download('{self.lang}') to download Apertium data."
             )
 
-        try:
-            import hfst
-        except ImportError as exc:
-            raise ImportError(
-                "The 'hfst' package is required for Apertium morphological analysis. "
-                "Install it with: pip install hfst"
-            ) from exc
+        from turkicnlp.resources.fst import Transducer
 
-        istream = hfst.HfstInputStream(str(analyzer_path))
-        self._analyzer = istream.read()
+        self._analyzer = Transducer(analyzer_path)
 
         generator_path = self._select_fst_file(model_path, "autogen")
         if generator_path is not None:
-            gstream = hfst.HfstInputStream(str(generator_path))
-            self._generator = gstream.read()
+            self._generator = Transducer(generator_path)
 
         from turkicnlp.resources.tag_mappings import load_tag_map
 
@@ -940,7 +932,7 @@ class ApertiumMorphProcessor(Processor):
         try:
             results = self._generator.lookup(input_form)
             if results:
-                # hfst returns a tuple of (form, weight) pairs: lowest weight first.
+                # (form, weight) pairs: lowest weight first.
                 surface = sorted(results, key=lambda r: r[1])[0][0]
                 if self._needs_translit and self._from_fst_translit:
                     surface = self._from_fst_translit.transliterate(surface)

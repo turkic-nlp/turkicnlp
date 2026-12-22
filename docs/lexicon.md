@@ -5,7 +5,7 @@
 `Lexicon` looks up words of all 24 languages in [TurkicLex](https://github.com/turkic-nlp/turkic-lex), a lexical
 knowledge graph merged from dictionaries, wordnets, Wiktionary, Apertium and corpora. For a word or one of its
 inflected forms it gives the entry, part of speech, grammatical features, translations, senses, all listed forms,
-related words in other languages, and the corpus frequency. It needs no extra package.
+related words in other languages, and the corpus frequency.
 
 ```python
 from turkicnlp import Lexicon

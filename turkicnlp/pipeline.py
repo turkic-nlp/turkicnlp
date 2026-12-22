@@ -423,7 +423,7 @@ class Pipeline:
                 if importlib.util.find_spec("stanza") is None:
                     raise ImportError(
                         f"The '{backend}' backend of '{proc_name}' needs Stanza. "
-                        'Install it with: pip install "turkicnlp[stanza]"'
+                        'Install it with: pip install "stanza<1.12"'
                     )
                 if backend_type == "stanza_custom":
                     custom_dir = ModelRegistry.default_dir() / "stanza_custom" / self.lang

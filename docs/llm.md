@@ -99,7 +99,7 @@ nlp = turkicnlp.Pipeline("tur", processors=["tokenize", "ner"], ner_backend="llm
                          llm_provider="hf", llm_model="Qwen/Qwen2.5-1.5B-Instruct")
 ```
 
-Needs `pip install "turkicnlp[transformers]"`; requests run one at a time, so this is for small models and
+Requests run one at a time, so this is for small models and
 small amounts of text. For anything larger, serve the model with vLLM.
 
 ## Example run

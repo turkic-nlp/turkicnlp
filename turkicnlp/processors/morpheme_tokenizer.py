@@ -1411,8 +1411,7 @@ class MorphemeTokenizer:
         if not self._neural_available and not self._hfst_available and self._lex is None:
             raise RuntimeError(
                 f"MorphemeTokenizer: no backend available for '{self.lang}'. "
-                "Install turkicnlp[transformers] for neural model, or "
-                "turkicnlp[hfst] and run turkicnlp.download() for HFST or the lexicon."
+                f"Run turkicnlp.download('{self.lang}') for the Apertium data and the lexicon."
             )
 
         self._loaded = True

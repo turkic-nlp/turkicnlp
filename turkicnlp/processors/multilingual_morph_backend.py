@@ -13,8 +13,6 @@ Supports:
 
 The checkpoint and Glot500 backbone are downloaded once and shared
 across all languages.
-
-Install with: ``pip install turkicnlp[transformers]``
 """
 
 from __future__ import annotations
@@ -23,14 +21,15 @@ import hashlib
 import logging
 import threading
 from pathlib import Path
-from typing import Any, ClassVar, Optional
-
-import torch
+from typing import TYPE_CHECKING, Any, ClassVar, Optional
 
 from turkicnlp.models.document import Document
 from turkicnlp.processors.base import Processor
 from turkicnlp.processors.lexicon import in_model_spelling, lexicon_of, refine_lemma
 from turkicnlp.resources.registry import ModelRegistry
+
+if TYPE_CHECKING:           # torch takes seconds to import: only when a model is used
+    import torch
 
 logger = logging.getLogger(__name__)
 
@@ -111,6 +110,8 @@ def _ensure_backbone(base_dir: Path) -> Path:
 
 def _resolve_device(use_gpu: bool) -> torch.device:
     """Resolve device: GPU if requested and available, else CPU."""
+    import torch
+
     if use_gpu:
         if torch.cuda.is_available():
             return torch.device("cuda")
@@ -172,6 +173,8 @@ class _MorphAnalyzerManager:
 
     @classmethod
     def _load(cls, device: torch.device) -> tuple[Any, torch.device, Any]:
+        import torch
+
         from turkicnlp.processors.multilingual_morph_model import (
             TurkicMorphAnalyzer,
             EditScriptVocab,
@@ -232,6 +235,8 @@ class _MorphAnalyzerManager:
         cached = getattr(doc, "_morph_analyzer_cache", None)
         if cached is not None:
             return cached
+
+        import torch
 
         from turkicnlp.processors.multilingual_morph_model import (
             resolve_morph_lang,

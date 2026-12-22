@@ -2,7 +2,7 @@
 
 | Page | Contents |
 |---|---|
-| [Installation](installation.md) | extras, text and speech environments, tested versions, platforms |
+| [Installation](installation.md) | `pip install turkicnlp`, requirements |
 | [Quick start](quickstart.md) | first pipeline, default processors, CoNLL-U output |
 | [Languages](languages.md) | what works for which of the 24 languages |
 | [Architecture](architecture.md) | processors and backends, who writes which field, model folder, catalog |
@@ -28,12 +28,12 @@
 - **24 Turkic languages** from Turkish to Sakha, Kazakh to Uyghur
 - **Script-aware from the ground up** — Latin, Cyrillic, Perso-Arabic, Old Turkic Runic
 - **Automatic script detection** and bidirectional transliteration
-- **[Apertium FST morphology](https://wiki.apertium.org/wiki/Turkic_languages)** for ~20 Turkic languages via Python-native `hfst` bindings (no system install)
+- **[Apertium FST morphology](https://wiki.apertium.org/wiki/Turkic_languages)** for ~20 Turkic languages via `pyhfst` (no system install)
 - **Stanza/UD integration** — pretrained tokenization, POS tagging, lemmatization and dependency parsing via [Stanza](https://stanfordnlp.github.io/stanza/) models trained on [Universal Dependencies](https://universaldependencies.org/) treebanks (9 languages, 5 of them custom-trained), plus NER for Turkish and Kazakh
 - **Morpheme segmentation (`MorphemeTokenizer`)** — splits words into labelled morphemes by combining Apertium and the neural analyzer (89% exact segmentation on a 483-word test set in 20 languages)
 - **Morpheme-aware subword tokenization (`sp_tokenize`)** — SentencePiece over morpheme-segmented text, for training language models
 - **NLLB embeddings + translation backend** — sentence/document vectors and MT via [NLLB-200](https://huggingface.co/facebook/nllb-200-distilled-600M) (11 Turkic languages)
-- **Language identification (`LanguageDetection`, GlotLID model)** — FastText-based LID with 1,000+ Glottolog language labels
+- **Language identification (`LanguageDetection`, GlotLID model)** — fastText-based LID with 1,000+ Glottolog language labels
 - **Speech recognition (`SpeechRecognizer`)** — speech-to-text for 20 Turkic languages via Meta's [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr), with output in TurkicNLP scripts and a speech → text → analysis pipeline
 - **Multilingual Glot500 neural models** — POS tagging & dependency parsing (15 languages), morphological analysis & lemmatization (22 TurkicNLP languages) via shared [Glot500](https://github.com/cisnlp/Glot500) backbone
 - **LLM backend** — use any LLM for morphology, NER, translation, sentiment and spelling correction in all 24 languages: a local model served with [vLLM](https://docs.vllm.ai) or [Ollama](https://ollama.com), OpenAI, Claude, or an in-process Hugging Face model ([details](llm.md))

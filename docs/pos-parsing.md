@@ -2,7 +2,7 @@
 
 [← Documentation](README.md)
 
-The multilingual Glot500-based model provides UPOS tagging and dependency parsing for 15 Turkic languages (10 trained + 5 zero-shot). Requires `pip install "turkicnlp[transformers]"`.
+The multilingual Glot500-based model provides UPOS tagging and dependency parsing for 15 Turkic languages (10 trained + 5 zero-shot).
 
 ```python
 import turkicnlp

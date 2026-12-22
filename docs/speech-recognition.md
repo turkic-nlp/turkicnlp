@@ -3,18 +3,18 @@
 [← Documentation](README.md)
 
 `SpeechRecognizer` wraps Meta's [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) models
-([`omniASR_LLM_1B`](https://huggingface.co/facebook/omniASR-LLM-1B) by default) behind TurkicNLP conventions:
+([`omniASR_LLM_1B`](https://huggingface.co/hf-audio/omniasr-llm-1b-v2), version 2, by default) behind TurkicNLP conventions:
 
 - languages are given as TurkicNLP ISO 639-3 codes (`kaz`, `uzb`, …) and mapped to Omnilingual codes (`kaz_Cyrl`, `uzn_Latn`, …);
-- only the 20 Turkic languages below are accepted; each code is checked against the model's `supported_langs`,
+- only the 20 Turkic languages below are accepted; each code is checked against the model's language tokens,
   and non-Turkic languages (`eng`, `rus`, …) are rejected;
 - transcripts are returned in the language's primary TurkicNLP script (or the one you request), using the toolkit's
   transliterator where the model writes another script;
 - recordings longer than the model's 40-second limit are split at pauses and the pieces are transcribed and joined;
-- the model is loaded once and shared by all languages; by default it is loaded memory-mapped in bfloat16 (≈ 6 GB RAM).
+- the model is loaded once and shared by all languages; by default it is loaded in bfloat16 (≈ 6 GB RAM).
 
-Requires the [speech + text environment](installation.md#speech--text-environment). The model weights are downloaded on first use
-(9.1 GB for `omniASR_LLM_1B`) and cached in `~/.cache/fairseq2/assets/`.
+It is part of the normal installation. The model runs with Hugging Face `transformers`; its weights are downloaded on
+first use (9.1 GB for `omniASR_LLM_1B`) into `~/.turkicnlp/models/huggingface/`.
 
 ## Transcribe audio files
 
@@ -25,7 +25,6 @@ asr = turkicnlp.SpeechRecognizer(
     model_card="omniASR_LLM_1B",   # default; see the model table below
     device="cpu",                  # default: "cuda" if available, else "cpu"
     dtype="bfloat16",              # default ("auto"): bfloat16, or float16 on Apple "mps"
-    low_memory=True,               # default: memory-map the checkpoint while loading
 )
 
 files = ["asr_samples/kaz_sample.wav", "asr_samples/tur_sample.wav"]
@@ -35,7 +34,6 @@ print(texts)
 #  "bugün hava çok güzel ali dün ankara'ya gitti"]
 ```
 
-The interface mirrors Omnilingual ASR's `ASRInferencePipeline.transcribe(audio_files, lang=..., batch_size=...)`;
 `lang` is one code for all inputs or a list with one code per input. A single input returns a string, a list returns a list.
 
 ## Segments, details and output script
@@ -106,17 +104,17 @@ python run_asr.py interview.wav --lang uzb --script Cyrl --analyze      # + toke
 
 ## Models and memory
 
-Any Omnilingual ASR model card can be passed as `model_card`:
+These names can be passed as `model_card`, or a Hugging Face repository or folder with such a model:
 
-| Model card | Checkpoint | Notes |
+| Model | Download | Notes |
 |---|---|---|
-| `omniASR_LLM_300M` | 6.5 GB | smallest LLM model |
-| `omniASR_LLM_1B` (default) | 9.1 GB | ≈ 6 GB RAM with low-memory loading (tested on a 16 GB MacBook) |
-| `omniASR_LLM_3B` | 17.5 GB | GPU recommended |
-| `omniASR_LLM_7B` | 31.2 GB | best quality; GPU required in practice |
-| `omniASR_CTC_300M` / `_1B` / `_3B` | 1.3 / 3.9 / 12.3 GB | faster, no language conditioning (the language code is ignored) |
+| `omniASR_LLM_300M` | 6.6 GB | smallest LLM model |
+| `omniASR_LLM_1B` (default) | 9.1 GB | ≈ 6 GB RAM |
+| `omniASR_LLM_3B` | 18.3 GB | GPU recommended |
+| `omniASR_LLM_7B` | 32.2 GB | best quality; GPU required in practice |
+| `omniASR_CTC_300M` / `_1B` / `_3B` / `_7B` | 1.4 / 4.0 / 12.9 / 26.8 GB | faster, no language conditioning (the language code is ignored) |
 
-If the process is killed for lack of memory, keep `low_memory=True` and `dtype="bfloat16"` (the defaults) or use a smaller model.
+If the process is killed for lack of memory, keep `dtype="bfloat16"` (the default) or use a smaller model.
 `dtype="float32"` doubles the memory needed.
 
 ## Supported languages
@@ -145,4 +143,4 @@ If the process is killed for lack of memory, keep `low_memory=True` and `dtype="
 | Chuvash | `chv` | `chv_Cyrl` | Cyrillic |
 
 Not available: Tuvan, Khalaj, Ottoman Turkish and Old Turkic (no Omnilingual language code).
-`turkicnlp.list_asr_languages(check_model=True)` lists the codes supported by the installed model.
+`turkicnlp.list_asr_languages(check_model=True)` lists the codes that the model supports.

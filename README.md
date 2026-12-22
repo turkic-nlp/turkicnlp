@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/turkic-nlp/turkicnlp/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache-2.0"></a>
-  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.12-blue.svg" alt="Python 3.10 | 3.11 | 3.12"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11 or later"></a>
   <img src="https://img.shields.io/badge/status-alpha-orange.svg" alt="Status: Alpha">
   <img src="https://img.shields.io/badge/languages-24_Turkic-green.svg" alt="24 Turkic Languages">
   <a href="https://github.com/turkic-nlp/turkicnlp/actions/workflows/test-installation.yml"><img src="https://github.com/turkic-nlp/turkicnlp/actions/workflows/test-installation.yml/badge.svg" alt="Package Installation Tests"></a>
@@ -39,32 +39,30 @@
 
 ## What is in it
 
-| Component | What it does | Languages | Install |
-|---|---|:---:|---|
-| [Lexicon](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/lexicon.md) | dictionary look-up: lemma, part of speech, translations, senses, forms, related words ([TurkicLex](https://github.com/turkic-nlp/turkic-lex)) | 24 | – |
-| [Morphology and lemmatizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morphology.md) | lemma, part of speech and features with Apertium, Stanza, Glot500 or the lexicon | 24 | `[hfst]`, `[stanza]`, `[transformers]` or none |
-| [Morpheme tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morpheme-tokenizer.md) | splits words into labelled morphemes: *ev-ler-in-den* | 23 | `[hfst]`, `[transformers]` |
-| [Subword tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/sp-tokenize.md) | SentencePiece over morphemes, for training language models | 23 | `[hfst]`, `[transformers]` |
-| [Tokenizer, tagger, parser, NER](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/stanza.md) | Stanza models trained on Universal Dependencies treebanks | 9 (NER: 2) | `[stanza]` |
-| [Multilingual tagger and parser](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/pos-parsing.md) | one Glot500 model for many languages | 15 | `[transformers]` |
-| [Scripts and transliteration](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/scripts-transliteration.md) | script detection, Latin, Cyrillic, Perso-Arabic, Old Turkic runes, Common Turkic Alphabet | 24 | – |
-| [Language identification](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/language-identification.md) | GlotLID | 1,000+ labels | `[lid]` |
-| [Embeddings and translation](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/embeddings-translation.md) | sentence vectors and machine translation with NLLB-200 | 11 | `[translation]` |
-| [Speech recognition](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/speech-recognition.md) | speech to text and on to analysis, Omnilingual ASR | 20 | `[asr]`, own environment |
-| [LLM backend](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/llm.md) | morphology, NER, translation, sentiment, spelling with a local model, OpenAI or Claude | 24 | – |
+| Component | What it does | Languages |
+|---|---|:---:|
+| [Lexicon](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/lexicon.md) | dictionary look-up: lemma, part of speech, translations, senses, forms, related words ([TurkicLex](https://github.com/turkic-nlp/turkic-lex)) | 24 |
+| [Morphology and lemmatizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morphology.md) | lemma, part of speech and features with Apertium, Stanza, Glot500 or the lexicon | 24 |
+| [Morpheme tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morpheme-tokenizer.md) | splits words into labelled morphemes: *ev-ler-in-den* | 23 |
+| [Subword tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/sp-tokenize.md) | SentencePiece over morphemes, for training language models | 23 |
+| [Tokenizer, tagger, parser, NER](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/stanza.md) | Stanza models trained on Universal Dependencies treebanks | 9 (NER: 2) |
+| [Multilingual tagger and parser](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/pos-parsing.md) | one Glot500 model for many languages | 15 |
+| [Scripts and transliteration](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/scripts-transliteration.md) | script detection, Latin, Cyrillic, Perso-Arabic, Old Turkic runes, Common Turkic Alphabet | 24 |
+| [Language identification](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/language-identification.md) | GlotLID | 1,000+ labels |
+| [Embeddings and translation](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/embeddings-translation.md) | sentence vectors and machine translation with NLLB-200 | 11 |
+| [Speech recognition](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/speech-recognition.md) | speech to text and on to analysis, Omnilingual ASR | 20 |
+| [LLM backend](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/llm.md) | morphology, NER, translation, sentiment, spelling with a local model, OpenAI or Claude | 24 |
 
 [Which component works for which language](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/languages.md) · [How the parts fit together](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/architecture.md)
 
 ## Installation
 
-Python 3.10 – 3.12.
-
 ```bash
-pip install turkicnlp            # core: tokenizer, lexicon, dictionary lemmatizer, transliteration
-pip install "turkicnlp[all]"     # all text components (Linux and macOS)
+pip install turkicnlp
 ```
 
-[Single components, the speech environment, Windows and tested versions](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/installation.md)
+Python 3.11 or later, on Linux, macOS and Windows. This includes all components; models are downloaded on first use.
+[Installation notes](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/installation.md)
 
 ## Quick start
 
@@ -84,7 +82,7 @@ Look up a word, in any inflected form and any script:
 ```python
 from turkicnlp import Lexicon
 
-lex = Lexicon("kaz")                                  # any of the 24 languages, no extra package
+lex = Lexicon("kaz")                                  # any of the 24 languages
 entry = lex.lookup("кітаптарды")[0]
 entry.lemma, entry.upos                               # ('кітап', 'NOUN')
 [t.word for t in entry.translations("tur")]           # ['kitap', 'betik']
@@ -126,7 +124,7 @@ part of the pip package. `nlp.license_info` lists what a pipeline uses.
 - **Stanza models**: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) — managed by Stanza's own download mechanism
 - **Apertium FST data**: [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) — downloaded separately at runtime, never bundled in the pip package
 - **TurkicLex lexicon**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) — two add-ons under GPL-3.0 and CC BY-NC-SA 4.0 are downloaded only on request ([details](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/lexicon.md#layers-and-licences))
-- **Omnilingual ASR models and code**: [Apache License 2.0](https://github.com/facebookresearch/omnilingual-asr/blob/main/LICENSE) — downloaded by fairseq2 at runtime
+- **Omnilingual ASR models and code**: [Apache License 2.0](https://github.com/facebookresearch/omnilingual-asr/blob/main/LICENSE) — downloaded from Hugging Face at runtime
 - **NLLB-200 model weights/tokenizer**: [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) — downloaded from Hugging Face at runtime and reused from `~/.turkicnlp/models/huggingface/` (non-commercial license terms apply)
 
 ## Development
@@ -136,10 +134,6 @@ git clone https://github.com/turkic-nlp/turkicnlp.git
 cd turkicnlp
 pip install -e ".[dev]"
 python -m pytest        # "python -m" guarantees the pytest of the active environment
-
-# Speech recognition tests run without the model (the backend is mocked);
-# run the full suite in the speech + text environment as well:
-source venv-asr/bin/activate && pip install pytest && python -m pytest
 ```
 
 ## Contributing

@@ -10,7 +10,7 @@ Providers:
                (``https://api.anthropic.com/v1``; key from ``ANTHROPIC_API_KEY``).
                ``temperature`` is not sent (recent Claude models reject values below 1).
 ``hf``         a local Hugging Face chat model run with ``transformers``
-               (``pip install "turkicnlp[transformers]"``).
+               (needs ``torch`` and ``transformers``).
 
 Configuration (all optional except ``model``); the same keys work as ``llm_*`` options
 of :class:`turkicnlp.Pipeline`:
@@ -560,7 +560,7 @@ class LLMClient:
                     from transformers import AutoModelForCausalLM, AutoTokenizer
                 except ImportError as exc:
                     raise ImportError('The "hf" LLM provider needs transformers + torch: '
-                                      'pip install "turkicnlp[transformers]"') from exc
+                                      'pip install torch transformers') from exc
                 device = self.config.device or ("cuda" if torch.cuda.is_available() else
                                                 "mps" if torch.backends.mps.is_available() else "cpu")
                 tok = AutoTokenizer.from_pretrained(self.config.model)

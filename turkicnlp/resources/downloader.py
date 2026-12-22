@@ -163,8 +163,7 @@ def download(
                         )
                     continue
                 elif backend_type == "omniasr":
-                    # Omnilingual ASR weights are fetched and cached by fairseq2
-                    # (~/.cache/fairseq2/assets) when the model is first loaded.
+                    # Large (gigabytes): fetched when the model is first loaded.
                     continue
                 elif backend_type in ("rule", "builtin", "regex", "lexicon"):
                     # Built-in processors (e.g. rule tokenizers) have no external assets.
@@ -440,7 +439,7 @@ def _download_huggingface_seq2seq(
     except ImportError as exc:
         raise ImportError(
             "Downloading NLLB models requires `huggingface_hub` (or `transformers`). "
-            "Install with: pip install turkicnlp[transformers]"
+            "Install with: pip install torch transformers"
         ) from exc
 
     print(f"  ↓ Downloading {model_name} Hugging Face files")
@@ -479,7 +478,7 @@ def _download_stanza_custom_model(
     if importlib.util.find_spec("stanza") is None:
         raise ImportError(
             "Stanza is required for the custom Stanza models of "
-            f"'{lang}'. Install it with: pip install \"turkicnlp[stanza]\""
+            f"'{lang}'. Install it with: pip install 'stanza<1.12'"
         )
     dest_dir = base_dir / "stanza_custom" / lang
     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -585,7 +584,7 @@ def _download_stanza_model(lang: str) -> None:
     except ImportError as exc:
         raise ImportError(
             "Stanza is required for the 'stanza' backend. "
-            "Install it with: pip install turkicnlp[stanza]"
+            "Install it with: pip install 'stanza<1.12'"
         ) from exc
 
     from turkicnlp.processors.stanza_backend import _get_stanza_lang

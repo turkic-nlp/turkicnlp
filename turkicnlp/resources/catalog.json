@@ -137,7 +137,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -312,7 +312,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -510,7 +510,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -718,7 +718,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -808,7 +808,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -981,7 +981,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -1169,7 +1169,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -1357,7 +1357,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -1554,7 +1554,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -1721,7 +1721,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -1966,7 +1966,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -2075,7 +2075,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -2202,7 +2202,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -2457,7 +2457,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -2584,7 +2584,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -2711,7 +2711,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -2820,7 +2820,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"
@@ -3024,7 +3024,7 @@
               "license": "Apache-2.0",
               "source": "https://github.com/facebookresearch/omnilingual-asr",
               "quality": "beta",
-              "notes": "Weights downloaded by fairseq2 on first use (~/.cache/fairseq2/assets)."
+              "notes": "Weights (hf-audio/omniasr-llm-1b-v2) downloaded from Hugging Face on first use."
             }
           },
           "default": "omniasr"

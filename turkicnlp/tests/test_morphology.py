@@ -240,26 +240,15 @@ class TestNeuralMorphProcessor:
         assert proc.NAME == "morph"
 
 
-def test_load_requires_hfst(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    model_dir = tmp_path / "morph" / "apertium"
-    model_dir.mkdir(parents=True)
-    (model_dir / "kaz.automorf.hfst").write_text("stub")
-
-    class _FakeStream:
-        def __init__(self, path: str) -> None:
-            self.path = path
-
-        def read(self) -> _FakeTransducer:
-            return _FakeTransducer(results=[])
-
-    class _FakeHfst:
-        HfstInputStream = _FakeStream
-
-    monkeypatch.setitem(__import__("sys").modules, "hfst", _FakeHfst)
-
-    proc = ApertiumMorphProcessor(lang="kaz")
-    proc.load(model_dir)
-    assert proc._analyzer is not None
+def test_load_from_model_folder(tmp_path: Path) -> None:
+    pytest.importorskip("pyhfst")
+    data = Path(__file__).parent / "data"
+    for kind in ("automorf", "autogen"):
+        (tmp_path / f"tur.{kind}.hfst").write_bytes((data / f"tiny.{kind}.hfst").read_bytes())
+    proc = ApertiumMorphProcessor(lang="tur")
+    proc.load(tmp_path)
+    assert [r["lemma"] for r in proc._analyze("evler")] == ["ev"]
+    assert proc.generate("ev", ["n", "pl", "nom"]) == "evler"
 
 
 class TestFstFileSelection:

@@ -11,8 +11,6 @@ Supports:
 
 The checkpoint and Glot500 backbone are downloaded once and shared
 across all languages.
-
-Install with: ``pip install turkicnlp[transformers]``
 """
 
 from __future__ import annotations
@@ -21,13 +19,14 @@ import hashlib
 import logging
 import threading
 from pathlib import Path
-from typing import Any, ClassVar
-
-import torch
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from turkicnlp.models.document import Document
 from turkicnlp.processors.base import Processor
 from turkicnlp.resources.registry import ModelRegistry
+
+if TYPE_CHECKING:           # torch takes seconds to import: only when a model is used
+    import torch
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +122,7 @@ def _ensure_backbone(base_dir: Path) -> Path:
                 raise ImportError(
                     "Downloading the Glot500 backbone requires `transformers` "
                     "or `huggingface_hub`. "
-                    "Install with: pip install turkicnlp[transformers]"
+                    "Install with: pip install transformers"
                 )
             print(f"  ↓ Downloading {BACKBONE_HF_NAME} backbone...")
             shared_dir.mkdir(parents=True, exist_ok=True)
@@ -146,6 +145,8 @@ def _ensure_backbone(base_dir: Path) -> Path:
 
 def _resolve_device(use_gpu: bool) -> torch.device:
     """Resolve device: GPU if requested and available, else CPU."""
+    import torch
+
     if use_gpu:
         if torch.cuda.is_available():
             return torch.device("cuda")
@@ -207,6 +208,8 @@ class _MultilingualParserManager:
 
     @classmethod
     def _load(cls, device: torch.device) -> tuple[Any, torch.device]:
+        import torch
+
         from turkicnlp.processors.multilingual_model import (
             TurkicParser, load_trained_state, state_has_backbone,
         )
@@ -251,6 +254,8 @@ class _MultilingualParserManager:
         cached = getattr(doc, "_multilingual_cache", None)
         if cached is not None:
             return cached
+
+        import torch
 
         from turkicnlp.processors.multilingual_model import (
             resolve_lang, tokenize_words,
@@ -317,6 +322,8 @@ def decode_parse(
         exactly one root; see ``decode_tree``) and relations consistent with
         it (``root`` exactly for the word attached to ROOT).
     """
+    import torch
+
     from turkicnlp.processors.multilingual_model import DEPREL_TAGS, decode_tree
 
     n = arc_logits.size(0)
