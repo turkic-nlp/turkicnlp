@@ -2,6 +2,15 @@
 
 All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI](https://pypi.org/project/turkicnlp/).
 
+## 0.6.3
+
+### Fixed
+
+- **PyTorch is limited to versions below 2.16.** PyTorch 2.16.0 (17 December 2026) refuses the file format in which Stanza
+  saves its models, so new installations could not load them (`UnpicklingError: Cannot use weights_only=True …`).
+  `pip install -U turkicnlp` replaces PyTorch 2.16 with 2.15. Models that are already downloaded don't change.
+- Documentation: the Glot500 tagger and parser are selected with `multilingual_glot500_model`.
+
 ## 0.6.2
 
 ### Changed

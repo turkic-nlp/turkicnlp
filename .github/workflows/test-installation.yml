@@ -1,4 +1,6 @@
-# This workflow installs the package and runs a command with a variety of Python versions
+# This workflow installs the package and runs a command with a variety of Python versions.
+# Macs with Apple silicon are in test-macos.yml: GitHub is often short of these machines and then
+# cancels the jobs, which has nothing to do with the package.
 
 name: Package Installation Tests
 
@@ -18,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, macos-15, macos-26, windows-2025]
+        os: [ubuntu-24.04, ubuntu-26.04, ubuntu-24.04-arm, windows-2025]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
         include:
           - os: macos-15-intel
@@ -55,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: [ubuntu-24.04]
         python-version: ["3.11", "3.14"]
     steps:
       - name: Checkout repository

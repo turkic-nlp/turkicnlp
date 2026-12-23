@@ -1269,3 +1269,14 @@ class TestStanzaIntegration:
         doc = tokenizer.process(doc)
         assert len(doc.sentences) >= 1
         assert len(doc.words) >= 1
+
+
+def test_torch_loads_the_file_format_of_stanza_models(tmp_path):
+    """Stanza saves its models in torch's old format and loads them with ``weights_only``.
+
+    torch 2.16 refuses that combination, see the limit in ``pyproject.toml``.
+    """
+    torch = pytest.importorskip("torch")
+    path = tmp_path / "model.pt"
+    torch.save({"w": torch.ones(2)}, path, _use_new_zipfile_serialization=False)
+    assert torch.load(path, map_location="cpu", weights_only=True)["w"].tolist() == [1.0, 1.0]

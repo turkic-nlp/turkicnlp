@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use TurkicNLP in your research, please cite the following paper."
 title: "TurkicNLP: An NLP Toolkit for Turkic Languages"
-version: 0.6.2
+version: 0.6.3
 date-released: 2026-12-23
 authors:
   - family-names: "Hakimov"

@@ -13,8 +13,8 @@ turkicnlp.download("kaz", processors=["tokenize", "pos", "depparse"])
 nlp = turkicnlp.Pipeline(
     "kaz",
     processors=["tokenize", "pos", "depparse"],
-    pos_backend="multilingual_glot500",
-    depparse_backend="multilingual_glot500",
+    pos_backend="multilingual_glot500_model",
+    depparse_backend="multilingual_glot500_model",
 )
 
 doc = nlp("Мен мектепке бардым.")

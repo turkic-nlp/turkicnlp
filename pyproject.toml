@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "turkicnlp"
-version = "0.6.2"
+version = "0.6.3"
 description = "NLP toolkit for Turkic languages"
 readme = "README.md"
 license = "Apache-2.0"
@@ -43,7 +43,8 @@ dependencies = [
     # Stanza 1.11; Stanza 1.15 fails to load their parsers (deprel size mismatch).
     "stanza>=1.8,<1.12",
     # Glot500, NLLB and Omnilingual ASR models (in transformers since 5.24)
-    "torch>=2.6; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+    # torch 2.16 no longer loads the file format in which Stanza saves its models
+    "torch>=2.6,<2.16; sys_platform != 'darwin' or platform_machine != 'x86_64'",
     "transformers>=5.24; sys_platform != 'darwin' or platform_machine != 'x86_64'",
     # Macs with Intel processors: torch 2.2 is the last build. No speech recognition.
     "torch>=2.2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
