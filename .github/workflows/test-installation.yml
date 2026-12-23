@@ -49,7 +49,23 @@ jobs:
           import pyhfst, sentencepiece, soundfile, stanza, torch, transformers
           print("turkicnlp version:", turkicnlp.__version__)
           PY
-          python -m pip check
+
+      - name: Check dependencies
+        shell: bash
+        run: |
+          # NVIDIA labelled its ARM package nvidia-cusparselt-cu13 0.8.1 "sbsa" instead of "aarch64". It installs and
+          # works, but pip check rejects the label. PyTorch 2.15 needs exactly this version, so skip this one message.
+          known='^nvidia-cusparselt-cu13 0\.8\.1 is not supported on this platform$'
+          if result=$(python -m pip check 2>&1); then
+            echo "$result"
+          else
+            echo "$result"
+            if grep -vE "$known" <<< "$result"; then
+              echo "::error::pip check found problems"
+              exit 1
+            fi
+            echo "Only the known NVIDIA label problem, ignored."
+          fi
 
   pytest:
     name: pytest (${{ matrix.os }}, ${{ matrix.python-version }})
