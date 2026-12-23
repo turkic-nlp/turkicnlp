@@ -2,6 +2,17 @@
 
 All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI](https://pypi.org/project/turkicnlp/).
 
+## 0.6.2
+
+### Changed
+
+- **New lexicon data**: [TurkicLex release 2026-12-23](https://github.com/turkic-nlp/turkic-lex/blob/main/CHANGES.md).
+  About 10,000 faulty entries are gone or repaired: foreign and English words filed as Kazakh, Karakalpak words filed as
+  Uyghur, dictionary marks left on words, look-alike letters of another script, plain numbers. 45,000 unreliable
+  meanings of Uyghur words are gone, too (`nc` layer).
+- Files that are already installed stay in use. Get the new ones with
+  `turkicnlp.download(lang, processors=["lexicon"])`; name the layers with `lexicon_layers` if you use more than `open`.
+
 ## 0.6.1
 
 ### Changed

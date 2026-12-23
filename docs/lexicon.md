@@ -97,6 +97,15 @@ entry.license                        # licence of one entry
 nlp = turkicnlp.Pipeline("kaz", processors=["lexicon"], lexicon=["open"])
 ```
 
+## Updates
+
+A new version of TurkicNLP can point to a newer lexicon. Files that are already installed stay in use until you download
+them again:
+
+```python
+turkicnlp.download("kaz", processors=["lexicon"])      # name the layers, too, if you use more than the open one
+```
+
 ## Size and speed
 
 Files are SQLite databases in `~/.turkicnlp/models/<lang>/lexicon/`. They are opened, not loaded into memory, so
@@ -107,35 +116,35 @@ a repeated one about 0.04 ms (one CPU core, 10,000 words).
 
 | Language | Code | Open entries | Listed forms | Download | With all layers: entries | Download |
 |---|---|---:|---:|---:|---:|---:|
-| Turkish | `tur` | 254,613 | 3,813,993 | 80 MB | 479,249 | 130 MB |
-| Kazakh | `kaz` | 43,047 | 160,729 | 14 MB | 96,968 | 24 MB |
-| Tatar | `tat` | 58,582 | 348,391 | 15 MB | 111,197 | 23 MB |
-| Azerbaijani | `aze` | 34,978 | 995,676 | 22 MB | 57,493 | 28 MB |
+| Turkish | `tur` | 254,442 | 3,813,931 | 80 MB | 478,567 | 130 MB |
+| Kazakh | `kaz` | 39,875 | 159,638 | 13 MB | 91,372 | 23 MB |
+| Tatar | `tat` | 58,548 | 348,393 | 15 MB | 111,113 | 23 MB |
+| Azerbaijani | `aze` | 34,953 | 995,496 | 22 MB | 57,427 | 28 MB |
 | Iranian Azerbaijani | `azb` | 211 | 0 | 0.1 MB | 1,121 | 0.5 MB |
-| Kyrgyz | `kir` | 38,158 | 193,622 | 10 MB | 56,946 | 14 MB |
-| Uzbek | `uzb` | 92,693 | 590,523 | 22 MB | 109,054 | 31 MB |
-| Turkmen | `tuk` | 15,608 | 51,757 | 5 MB | 37,137 | 12 MB |
-| Bashkir | `bak` | 13,942 | 90,299 | 6 MB | 108,038 | 14 MB |
-| Uyghur | `uig` | 58,485 | 248,488 | 12 MB | 415,043 | 64 MB |
-| Crimean Tatar | `crh` | 9,562 | 51,124 | 3 MB | 33,080 | 6 MB |
-| Chuvash | `chv` | 9,372 | 29,250 | 3 MB | 66,031 | 10 MB |
-| Gagauz | `gag` | 4,015 | 11,247 | 1 MB | 8,829 | 2 MB |
-| Sakha (Yakut) | `sah` | 14,770 | 588,091 | 12 MB | 43,260 | 15 MB |
-| Karakalpak | `kaa` | 10,323 | 21,847 | 2 MB | 105,165 | 13 MB |
-| Nogai | `nog` | 3,049 | 5,185 | 0.7 MB | 4,209 | 1 MB |
-| Kumyk | `kum` | 6,629 | 52,965 | 2 MB | 11,380 | 4 MB |
-| Karachay-Balkar | `krc` | 4,028 | 11,555 | 1 MB | 10,591 | 2 MB |
-| Altai | `alt` | 4,314 | 50,552 | 2 MB | 5,187 | 2 MB |
-| Tuvan | `tyv` | 5,205 | 24,188 | 2 MB | 27,019 | 5 MB |
-| Khakas | `kjh` | 1,812 | 4,323 | 0.6 MB | 18,991 | 2 MB |
-| Ottoman Turkish | `ota` | 16,926 | 47,023 | 3 MB | 39,807 | 7 MB |
-| Old Turkic | `otk` | 32,270 | 6,643 | 3 MB | 36,876 | 5 MB |
-| Khalaj | `klj` | 1,139 | 32,622 | 0.6 MB | 1,244 | 0.7 MB |
+| Kyrgyz | `kir` | 38,147 | 193,478 | 10 MB | 56,909 | 14 MB |
+| Uzbek | `uzb` | 92,670 | 590,523 | 22 MB | 108,992 | 31 MB |
+| Turkmen | `tuk` | 15,599 | 51,757 | 5 MB | 37,111 | 12 MB |
+| Bashkir | `bak` | 13,929 | 90,299 | 6 MB | 107,961 | 14 MB |
+| Uyghur | `uig` | 58,476 | 248,488 | 12 MB | 413,764 | 62 MB |
+| Crimean Tatar | `crh` | 9,553 | 51,124 | 3 MB | 33,047 | 6 MB |
+| Chuvash | `chv` | 9,362 | 29,249 | 3 MB | 65,959 | 10 MB |
+| Gagauz | `gag` | 4,011 | 11,242 | 1 MB | 8,819 | 2 MB |
+| Sakha (Yakut) | `sah` | 14,760 | 588,064 | 12 MB | 43,194 | 15 MB |
+| Karakalpak | `kaa` | 10,103 | 21,847 | 2 MB | 104,506 | 13 MB |
+| Nogai | `nog` | 3,046 | 5,185 | 0.7 MB | 4,202 | 1 MB |
+| Kumyk | `kum` | 6,625 | 52,965 | 2 MB | 11,353 | 4 MB |
+| Karachay-Balkar | `krc` | 4,026 | 11,555 | 1 MB | 10,567 | 2 MB |
+| Altai | `alt` | 4,301 | 50,552 | 2 MB | 5,170 | 2 MB |
+| Tuvan | `tyv` | 5,200 | 24,188 | 2 MB | 26,973 | 5 MB |
+| Khakas | `kjh` | 1,800 | 4,323 | 0.6 MB | 18,972 | 2 MB |
+| Ottoman Turkish | `ota` | 16,916 | 47,012 | 3 MB | 39,797 | 7 MB |
+| Old Turkic | `otk` | 32,269 | 6,643 | 3 MB | 36,875 | 5 MB |
+| Khalaj | `klj` | 1,137 | 32,616 | 0.6 MB | 1,241 | 0.7 MB |
 
 Coverage differs a lot. Iranian Azerbaijani and Khalaj have very few entries, and for Bashkir, Chuvash, Sakha,
 Karakalpak and Khakas most entries are in the two add-ons.
 
 ## Cite
 
-The lexicon is TurkicLex release 2026-12-22. Its sources and their licences are listed in the
+The lexicon is TurkicLex release 2026-12-23. Its sources and their licences are listed in the
 [TurkicLex repository](https://github.com/turkic-nlp/turkic-lex).
