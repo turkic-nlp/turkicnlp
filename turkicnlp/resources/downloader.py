@@ -452,6 +452,25 @@ def _download_huggingface_seq2seq(
     (shared_dir / HF_COMPLETE_MARKER).write_text("ok\n")
 
 
+def download_stanza_custom(lang: str, proc_catalog: dict, base_dir: Path | None = None) -> None:
+    """Download the missing files of all custom Stanza models of a language.
+
+    Args:
+        lang: ISO 639-3 language code.
+        proc_catalog: Catalog section of the language and script (processor -> entry).
+        base_dir: Model directory; the default one if ``None``.
+    """
+    base_dir = base_dir or ModelRegistry.default_dir()
+    folder = base_dir / "stanza_custom" / lang
+    for proc_name, proc_info in proc_catalog.items():
+        info = proc_info.get("backends", {}).get("stanza", {}) if isinstance(proc_info, dict) else {}
+        if info.get("type") != "stanza_custom":
+            continue
+        names = [info.get("filename", f"{proc_name}.pt"), info.get("pretrain_filename")]
+        if not all((folder / name).exists() for name in names if name):
+            _download_stanza_custom_model(lang, proc_name, info, base_dir, force=False)
+
+
 def _download_stanza_custom_model(
     lang: str,
     proc_name: str,

@@ -1280,3 +1280,30 @@ def test_torch_loads_the_file_format_of_stanza_models(tmp_path):
     path = tmp_path / "model.pt"
     torch.save({"w": torch.ones(2)}, path, _use_new_zipfile_serialization=False)
     assert torch.load(path, map_location="cpu", weights_only=True)["w"].tolist() == [1.0, 1.0]
+
+
+@pytest.mark.parametrize("requested", [["tokenize"], ["tokenize", "pos", "lemma", "depparse"]])
+def test_custom_models_are_complete_before_loading(tmp_path, monkeypatch, requested) -> None:
+    """The first Stanza processor needs the files of all four."""
+    from turkicnlp.pipeline import Pipeline
+    from turkicnlp.processors import stanza_backend
+    from turkicnlp.resources import downloader
+    from turkicnlp.resources.registry import ModelRegistry
+
+    def fetch(lang, proc_name, info, base_dir, force):
+        folder = base_dir / "stanza_custom" / lang
+        folder.mkdir(parents=True, exist_ok=True)
+        for key in ("filename", "pretrain_filename"):
+            if key in info:
+                (folder / info[key]).touch()
+
+    built = []
+    monkeypatch.setattr(ModelRegistry, "default_dir", staticmethod(lambda: tmp_path))
+    monkeypatch.setattr(downloader, "_download_stanza_custom_model", fetch)
+    monkeypatch.setattr(
+        stanza_backend._StanzaManager, "get_full_pipeline",
+        classmethod(lambda cls, lang, use_gpu=False: built.append(
+            stanza_backend._build_custom_kwargs(lang, ["tokenize", "pos", "lemma", "depparse"]))),
+    )
+    Pipeline("aze", processors=requested, lexicon=False)
+    assert built and built[0]["processors"] == "tokenize,pos,lemma,depparse"

@@ -426,14 +426,11 @@ class Pipeline:
                         'Install it with: pip install "stanza<1.12"'
                     )
                 if backend_type == "stanza_custom":
-                    custom_dir = ModelRegistry.default_dir() / "stanza_custom" / self.lang
-                    filename = backend_info.get("filename", f"{proc_name}.pt")
-                    pretrain_filename = backend_info.get("pretrain_filename")
-                    needs_download = not (custom_dir / filename).exists()
-                    if not needs_download and pretrain_filename:
-                        needs_download = not (custom_dir / pretrain_filename).exists()
-                    if needs_download:
-                        download(self.lang, processors=[proc_name], script=script)
+                    # The first Stanza processor builds the pipeline of the language and needs
+                    # the files of all of them, also of those that load later or not at all.
+                    from turkicnlp.resources.downloader import download_stanza_custom
+
+                    download_stanza_custom(self.lang, proc_catalog)
             elif backend_type in ("apertium_fst", "neural_model"):
                 try:
                     model_path = ModelRegistry.get_model_path(

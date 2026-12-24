@@ -12,6 +12,8 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 - **Third person verbs are singular by default.** The Apertium analysers of Kazakh, Kyrgyz, Uzbek, Karakalpak, Nogai and Altai
   give *келді* "he / they came" a plural and a singular reading of equal weight. The toolkit took the first one,
   the plural. Forms with a plural suffix stay plural.
+- **The Stanza models of Azerbaijani, Uzbek, Turkmen, Tatar and Bashkir load on a new computer.** `Pipeline("aze")` downloaded
+  the tokenizer only and then stopped with `Custom Stanza model not found: …/tagger.pt`. All files are now downloaded first.
 
 ## 0.6.3
 
