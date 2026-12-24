@@ -73,7 +73,9 @@ class CommonTurkicTagMapper(TagMapper):
         # prc_* converbs used in analytic tenses, gpr_* participles, ger_* verbal nouns.
         "gna_perf": "VerbForm=Conv",
         "gna_impf": "VerbForm=Conv",
-        "gna_cond": "VerbForm=Conv",
+        # The -sA conditional: UD Kazakh, Uyghur and Uzbek have Mood=Cnd|VerbForm=Conv.
+        "gna_cond": "Mood=Cnd|VerbForm=Conv",
+        "gna_cnd": "Mood=Cnd|VerbForm=Conv",
         "gna_until": "VerbForm=Conv",
         "gna_after": "VerbForm=Conv",
         "gna_bfr": "VerbForm=Conv",
@@ -81,7 +83,7 @@ class CommonTurkicTagMapper(TagMapper):
         "prc_perf": "VerbForm=Conv",
         "prc_impf": "VerbForm=Conv",
         "prc_plan": "VerbForm=Conv",
-        "prc_cond": "VerbForm=Conv",
+        "prc_cond": "Mood=Cnd|VerbForm=Conv",
         "prc_vol": "VerbForm=Conv",
         "gpr_past": "Tense=Past|VerbForm=Part",
         "gpr_pres": "Tense=Pres|VerbForm=Part",
@@ -96,6 +98,7 @@ class CommonTurkicTagMapper(TagMapper):
         "ger_fut": "Tense=Fut|VerbForm=Vnoun",
         "ger_impf": "VerbForm=Vnoun",
         "ger_perf": "VerbForm=Vnoun",
+        "ger_cond": "Mood=Cnd|VerbForm=Vnoun",
         "ger_nfh": "Evident=Nfh|VerbForm=Vnoun",
         "ger_pabs": "VerbForm=Vnoun",
         "neg": "Polarity=Neg",

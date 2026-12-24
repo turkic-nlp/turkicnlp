@@ -118,6 +118,17 @@ class TestApertiumMorphProcessor:
         best = proc._disambiguate(readings, sentence_words=words, word_index=0, surface_text="Ali")
         assert best["pos"] == "np"
 
+    def test_disambiguate_third_person_defaults_to_singular(self) -> None:
+        proc = ApertiumMorphProcessor(lang="kaz")
+        plural = {"lemma": "кел", "pos": "v", "feats": ["iv", "ifi", "p3", "pl"], "weight": 0.0}
+        singular = {"lemma": "кел", "pos": "v", "feats": ["iv", "ifi", "p3", "sg"], "weight": 0.0}
+        assert proc._disambiguate([plural, singular], surface_text="келді") is singular
+        assert proc._disambiguate([plural], surface_text="келділер") is plural
+        # a plural noun with a third person copula is not a third person plural
+        noun = {"lemma": "бала", "pos": "n", "feats": ["pl", "nom", "cop", "aor", "p3", "sg"], "weight": 0.0}
+        copula_plural = {**noun, "feats": ["pl", "nom", "cop", "aor", "p3", "pl"]}
+        assert proc._disambiguate([copula_plural, noun], surface_text="балалар") is noun
+
     def test_process_with_transliteration(self) -> None:
         proc = ApertiumMorphProcessor(lang="kaz", script=Script.LATIN)
         proc._tag_mapper = load_tag_map("kaz")

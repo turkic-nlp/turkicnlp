@@ -878,12 +878,20 @@ class ApertiumMorphProcessor(Processor):
                     score += 1
             return score
 
+        def third_person_plural(reading: dict) -> bool:
+            # Kazakh keldi is "he came" and "they came"; the transducers give both
+            # readings the same weight and list the plural first. The singular is the
+            # default, forms with -lAr have only the plural reading.
+            feats = reading.get("feats", [])
+            return any(a == "p3" and b == "pl" for a, b in zip(feats, feats[1:]))
+
         readings.sort(
             key=lambda r: (
                 r.get("weight", 0.0),
                 -context_score(r),
                 pos_priority.get(r.get("pos", ""), 99),
                 len(r.get("feats", [])),
+                third_person_plural(r),
             )
         )
         return readings[0]

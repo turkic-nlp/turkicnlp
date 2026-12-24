@@ -2,6 +2,17 @@
 
 All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI](https://pypi.org/project/turkicnlp/).
 
+## Unreleased
+
+### Fixed
+
+- **The conditional keeps its mood.** Apertium's `gna_cond`, `gna_cnd` and `prc_cond` (kaz *келсе*, uzb *kelsa*) were mapped
+  to `VerbForm=Conv` only. They are now `Mood=Cnd|VerbForm=Conv`, as in the Kazakh, Uyghur and Uzbek treebanks; Sakha
+  `ger_cond` is `Mood=Cnd|VerbForm=Vnoun`.
+- **Third person verbs are singular by default.** The Apertium analysers of Kazakh, Kyrgyz, Uzbek, Karakalpak, Nogai and Altai
+  give *келді* "he / they came" a plural and a singular reading of equal weight. The toolkit took the first one,
+  the plural. Forms with a plural suffix stay plural.
+
 ## 0.6.3
 
 ### Fixed

@@ -96,6 +96,13 @@ def test_language_specific_feat_overrides(lang: str, feat: str, expected: str) -
     assert expected in mapper.to_ud_feats([feat])
 
 
+@pytest.mark.parametrize("lang", ["kaz", "kir", "uzb", "tat", "uig", "kjh", "sah", "tur"])
+@pytest.mark.parametrize("tag", ["gna_cond", "gna_cnd", "prc_cond", "ger_cond"])
+def test_conditional_keeps_its_mood(lang: str, tag: str) -> None:
+    """The -sA conditional (kelse) is Mood=Cnd, not only a converb."""
+    assert "Mood=Cnd" in load_tag_map(lang).to_ud_feats([tag, "p3", "sg"]).split("|")
+
+
 @pytest.mark.parametrize("lang", ["tur", "aze", "uzb", "kaz", "kir", "tat", "gag", "crh", "tuk", "uig"])
 def test_ifi_is_definite_past_not_evidential(lang: str) -> None:
     """<ifi> is the -DI past in every Apertium Turkic analyser (geldi, келді)."""
