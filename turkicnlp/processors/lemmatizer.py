@@ -1,8 +1,5 @@
 """
-Lemmatization processors.
-
-Provides :class:`DictionaryLemmatizer` (look-up in the TurkicLex lexicon) and
-:class:`NeuralLemmatizer` (seq2seq character-level model, placeholder).
+Dictionary lemmatizer: look-up in the TurkicLex lexicon.
 """
 
 from __future__ import annotations
@@ -84,28 +81,3 @@ class DictionaryLemmatizer(Processor):
             word.lemma = lemma
         doc._processor_log.append("lemma:dictionary")
         return doc
-
-
-class NeuralLemmatizer(Processor):
-    """Neural lemmatizer using a character-level seq2seq model.
-
-    Generates lemmas character-by-character, conditioned on the surface
-    form and UPOS tag.
-    """
-
-    IMPLEMENTED = False  # placeholder, see ROADMAP.md
-    NAME = "lemma"
-    PROVIDES = ["lemma"]
-    REQUIRES = ["tokenize", "pos"]
-
-    def load(self, model_path: str) -> None:
-        """Load neural lemmatizer model."""
-        raise NotImplementedError(
-            "NeuralLemmatizer.load not yet implemented."
-        )
-
-    def process(self, doc: Document) -> Document:
-        """Generate lemmas for each word using the neural model."""
-        raise NotImplementedError(
-            "NeuralLemmatizer.process not yet implemented."
-        )

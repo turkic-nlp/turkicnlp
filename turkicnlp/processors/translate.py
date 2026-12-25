@@ -12,7 +12,7 @@ from pathlib import Path
 
 from turkicnlp.models.document import Document, Sentence
 from turkicnlp.processors.base import Processor
-from turkicnlp.processors._nllb_shared import to_cpu, to_device
+from turkicnlp.processors._nllb_shared import resolve_local_model_dir, to_cpu, to_device
 
 _DEFAULT_MODEL = "facebook/nllb-200-distilled-600M"
 _NLLB_LANGS_CACHE: dict | None = None
@@ -21,8 +21,8 @@ _NLLB_LANGS_CACHE: dict | None = None
 def _load_nllb_langs() -> dict:
     global _NLLB_LANGS_CACHE
     if _NLLB_LANGS_CACHE is None:
-        with resources.open_text("turkicnlp.resources", "nllb_flores200_languages.json") as f:
-            _NLLB_LANGS_CACHE = json.load(f)
+        path = resources.files("turkicnlp.resources").joinpath("nllb_flores200_languages.json")
+        _NLLB_LANGS_CACHE = json.loads(path.read_text(encoding="utf-8"))
     return _NLLB_LANGS_CACHE
 
 
@@ -71,6 +71,8 @@ class NLLBTranslateProcessor(Processor):
     NAME = "translate"
     PROVIDES = ["translation"]
     REQUIRES = []
+    LICENSE = "CC-BY-NC-4.0"
+    LICENSE_NOTE = "NLLB-200 model: non-commercial use only"
 
     def load(self, model_path: str) -> None:
         """Load NLLB tokenizer + seq2seq model for generation."""
@@ -97,7 +99,7 @@ class NLLBTranslateProcessor(Processor):
         src_lang = _resolve_nllb_lang(src_lang_raw, "translate_src_lang")
         tgt_lang = _resolve_nllb_lang(tgt_lang_raw, "translate_tgt_lang")
 
-        local_model_dir = self._resolve_local_model_dir(model_name, Path(model_path))
+        local_model_dir = resolve_local_model_dir(model_name, Path(model_path))
         load_from = str(local_model_dir) if local_model_dir else model_name
 
         print(
@@ -119,32 +121,6 @@ class NLLBTranslateProcessor(Processor):
                 "or explicit NLLB code (e.g. eng_Latn)."
             )
         self._loaded = True
-
-    def _resolve_local_model_dir(self, model_name: str, model_path: Path) -> Path | None:
-        try:
-            from turkicnlp.resources.registry import ModelRegistry
-
-            shared = (
-                ModelRegistry.default_dir() / "huggingface" / str(model_name).replace("/", "--")
-            )
-            if (shared / "config.json").exists():
-                return shared
-        except Exception:
-            pass
-
-        metadata_path = model_path / "metadata.json"
-        if metadata_path.exists():
-            metadata = json.loads(metadata_path.read_text())
-            shared = metadata.get("shared_model_dir")
-            if shared and Path(shared).exists():
-                return Path(shared)
-            local = metadata.get("local_model_dir")
-            if local and Path(local).exists():
-                return Path(local)
-        model_subdir = model_path / "model"
-        if model_subdir.exists():
-            return model_subdir
-        return None
 
     def _translate_texts(self, texts: list[str]) -> list[str]:
         encoded = self._tokenizer(

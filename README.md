@@ -42,10 +42,11 @@
 | Component | What it does | Languages |
 |---|---|:---:|
 | [Lexicon](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/lexicon.md) | dictionary look-up: lemma, part of speech, translations, senses, forms, related words ([TurkicLex](https://github.com/turkic-nlp/turkic-lex)) | 24 |
-| [Morphology and lemmatizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morphology.md) | lemma, part of speech and features with Apertium, Stanza, Glot500 or the lexicon | 24 |
-| [Morpheme tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morpheme-tokenizer.md) | splits words into labelled morphemes: *ev-ler-in-den* | 23 |
-| [Subword tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/sp-tokenize.md) | SentencePiece over morphemes, for training language models | 23 |
-| [Tokenizer, tagger, parser, NER](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/stanza.md) | Stanza models trained on Universal Dependencies treebanks | 9 (NER: 2) |
+| [Tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/tokenization.md) | sentences and words, rule-based or with Stanza; multi-word tokens | 24 (Stanza: 9) |
+| [Morphology and lemmatizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morphology.md) | lemma, part of speech and features with Apertium, Stanza, Glot500 or the lexicon | 22 (lemmas: 24) |
+| [Morpheme tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morpheme-tokenizer.md) | splits words into labelled morphemes: *ev-ler-in-den* | 22 |
+| [Subword tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/sp-tokenize.md) | SentencePiece over morphemes, for training language models; bring your own model | 22 |
+| [Tagger, parser, NER](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/stanza.md) | Stanza models trained on Universal Dependencies treebanks | 9 (NER: 2) |
 | [Multilingual tagger and parser](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/pos-parsing.md) | one Glot500 model for many languages | 15 |
 | [Scripts and transliteration](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/scripts-transliteration.md) | script detection, Latin, Cyrillic, Perso-Arabic, Old Turkic runes, Common Turkic Alphabet | 24 |
 | [Language identification](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/language-identification.md) | GlotLID | 1,000+ labels |

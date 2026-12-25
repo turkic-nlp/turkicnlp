@@ -41,6 +41,18 @@ def download(
         lexicon_layers: Licence layers of the lexicon: ``open`` (default),
             ``gpl`` (GPL-3.0) and ``nc`` (CC BY-NC-SA 4.0).
     """
+    # Stanza, Glot500 and NLLB take the folder from the registry.
+    with ModelRegistry.using_dir(model_dir):
+        _download(lang, processors, script, force, lexicon_layers)
+
+
+def _download(
+    lang: str,
+    processors: list[str] | None,
+    script: str | None,
+    force: bool,
+    lexicon_layers: Iterable[str],
+) -> None:
     catalog = ModelRegistry.load_catalog()
     if lang not in catalog:
         raise ValueError(
@@ -51,7 +63,7 @@ def download(
     lang_info = catalog[lang]
     if lang_info.get("lexicon") and (processors is None or "lexicon" in processors):
         try:
-            download_lexicon(lang, lexicon_layers, model_dir=model_dir, force=force)
+            download_lexicon(lang, lexicon_layers, force=force)
         except OSError as exc:
             if processors is not None:
                 raise
@@ -73,7 +85,7 @@ def download(
     else:
         scripts_to_download = list(processors_section.keys())
 
-    base_dir = Path(model_dir) if model_dir else ModelRegistry.default_dir()
+    base_dir = ModelRegistry.default_dir()
     base_dir.mkdir(parents=True, exist_ok=True)
     stanza_checked: set[str] = set()
     stanza_custom_checked: set[str] = set()
@@ -173,6 +185,20 @@ def download(
                         f"Unknown backend type '{backend_type}' for "
                         f"{lang}/{scr}/{proc_name}/{backend_name}"
                     )
+
+
+def ensure_model(lang: str, proc_name: str, backend: str, script: str) -> Path:
+    """Folder of an Apertium or neural model; downloaded if it is missing or incomplete."""
+    try:
+        path = ModelRegistry.get_model_path(lang, proc_name, backend, script=script)
+        # ``metadata.json`` is written last: without it a download was interrupted.
+        # Folders that a user filled by hand have only the transducer.
+        if (path / "metadata.json").exists() or any(path.glob("*.hfst")):
+            return path
+    except FileNotFoundError:
+        pass
+    download(lang, processors=[proc_name], script=script)
+    return ModelRegistry.get_model_path(lang, proc_name, backend, script=script)
 
 
 def download_lexicon(
@@ -686,9 +712,16 @@ def _merge_files(parts: list[Path], output_path: Path) -> None:
             tmp_path.unlink()
 
 
+_last_percent = -1
+
+
 def _progress_hook(count: int, block_size: int, total_size: int) -> None:
     """Simple download progress indicator."""
-    percent = int(count * block_size * 100 / total_size) if total_size > 0 else 0
-    print(f"\r  {min(percent, 100)}%", end="", flush=True)
+    global _last_percent
+    percent = min(int(count * block_size * 100 / total_size), 100) if total_size > 0 else 0
+    if percent == _last_percent and count:
+        return          # called for every 8 KB: print a number only once
+    _last_percent = percent
+    print(f"\r  {percent}%", end="", flush=True)
     if percent >= 100:
         print()

@@ -195,15 +195,9 @@ is active, the FST-script equivalent, so cross-script pipelines benefit automati
 
 ## Adding or Updating Entries
 
-1. Edit the JSON file(s) in this directory **and** the staging copy at
-   `resources/grammar_sources/lexicons/<lang>.json` (kept as source of truth outside the package).
+1. Edit the JSON file(s) in this directory.
 2. Keep `feats` consistent with Universal Dependencies v2 feature inventory.
 3. Run `pytest turkicnlp/tests/test_morphology.py` to verify no regressions.
 4. If adding a new `type` value with a new UPOS/feats combination, check that
    `_normalize_ud_feats_for_upos` in `turkicnlp/processors/morphology.py` allows the feature
    prefix for that UPOS (e.g. `PronType=` is allowed for ADV after the 2026-02-22 fix).
-
-Scripts used for bulk additions:
-- `scripts/add_high_priority_lexicon.py` — added `pronoun_reflexive`, `adverb_degree`, `auxiliary_evidential`
-- `scripts/add_medium_priority_lexicon.py` — added the eight medium-priority types above
-- `scripts/add_low_priority_lexicon.py` — added `interjection`, `numeral_cardinal`

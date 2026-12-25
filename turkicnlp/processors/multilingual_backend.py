@@ -15,7 +15,6 @@ across all languages.
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import threading
 from pathlib import Path
@@ -23,6 +22,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from turkicnlp.models.document import Document
 from turkicnlp.processors.base import Processor
+from turkicnlp.resources.downloader import _fetch, _progress_hook, _sha256
 from turkicnlp.resources.registry import ModelRegistry
 
 if TYPE_CHECKING:           # torch takes seconds to import: only when a model is used
@@ -47,22 +47,6 @@ BACKBONE_HF_NAME = "cis-lmu/glot500-base"
 # ---------------------------------------------------------------------------
 
 
-def _sha256(path: Path) -> str:
-    """Compute SHA-256 hex digest of a file."""
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _progress_hook(count: int, block_size: int, total_size: int) -> None:
-    percent = int(count * block_size * 100 / total_size) if total_size > 0 else 0
-    print(f"\r  {min(percent, 100)}%", end="", flush=True)
-    if percent >= 100:
-        print()
-
-
 def _ensure_checkpoint(base_dir: Path) -> Path:
     """Download the model checkpoint if it doesn't exist or is corrupted."""
     dest_dir = base_dir / "multilingual"
@@ -78,8 +62,6 @@ def _ensure_checkpoint(base_dir: Path) -> Path:
         dest_file.unlink()
     dest_dir.mkdir(parents=True, exist_ok=True)
     print("  ↓ Downloading multilingual Glot500 checkpoint...")
-    from turkicnlp.resources.downloader import _fetch
-
     _fetch(CHECKPOINT_URL, dest_file, reporthook=_progress_hook)
     actual_sha = _sha256(dest_file)
     if actual_sha != CHECKPOINT_SHA256:
@@ -123,7 +105,7 @@ def _ensure_backbone(base_dir: Path) -> Path:
                     "Downloading the Glot500 backbone requires `transformers` "
                     "or `huggingface_hub`. "
                     "Install with: pip install transformers"
-                )
+                ) from None
             print(f"  ↓ Downloading {BACKBONE_HF_NAME} backbone...")
             shared_dir.mkdir(parents=True, exist_ok=True)
             # Download and save directly into shared_dir (not as HF cache)

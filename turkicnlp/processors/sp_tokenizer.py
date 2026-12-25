@@ -6,7 +6,8 @@ Produces ``sp_tokens`` and ``sp_ids`` annotations on each sentence.
 Usage via Pipeline::
 
     import turkicnlp
-    nlp = turkicnlp.Pipeline("kaz", processors=["tokenize", "sp_tokenize"])
+    nlp = turkicnlp.Pipeline("kaz", processors=["tokenize", "sp_tokenize"],
+                             sp_tokenize_model_path="sp_kaz.model")
     doc = nlp("Мен мектептерімізден оқыдым")
     for sent in doc.sentences:
         print(sent.sp_tokens)
@@ -14,8 +15,8 @@ Usage via Pipeline::
 Usage standalone::
 
     from turkicnlp.processors.sp_tokenizer import MorphemeAwareSPTokenizer
-    proc = MorphemeAwareSPTokenizer(lang="kaz", model_path="models/sp/monolingual/sp_kaz.model")
-    proc.load()
+    proc = MorphemeAwareSPTokenizer(lang="kaz")
+    proc.load("sp_kaz.model")
     # Process raw text (no pipeline needed)
     tokens = proc.tokenize_text("мектептерімізден")
     # ['мектеп', '▁', 'тер', '▁', 'іміз', '▁', 'ден']
@@ -134,6 +135,7 @@ class MorphemeAwareSPTokenizer(Processor):
                 sp_ids.extend(ids)
             sentence.sp_tokens = sp_tokens  # type: ignore[attr-defined]
             sentence.sp_ids = sp_ids  # type: ignore[attr-defined]
+        doc._processor_log.append("sp_tokenize:sentencepiece")
         return doc
 
     def tokenize_text(self, text: str) -> list[str]:

@@ -23,8 +23,17 @@ The table below shows all supported languages with their available scripts and p
 | ★ | [NLLB](https://huggingface.co/facebook/nllb-200-distilled-600M) | Embeddings and machine translation via NLLB-200 |
 | ◎ | [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) | Speech recognition (`SpeechRecognizer`) |
 | ▣ | [TurkicLex](lexicon.md) | Dictionary look-up and dictionary lemmatizer, all 24 languages |
-| ○ | Planned | Implementation planned |
 | — | | Not available yet |
+
+Notes:
+
+- **Tokenize:** ■ works for every language (`tokenize_backend="rule"`, for Uyghur `"rule_arabic"`); ● or ▲ is the default
+  where it exists. [Tokenizer](tokenization.md)
+- **POS:** ◈ stands for the parts of speech of the morphological analyser. Ask for `morph_neural` (or `morph`), not for
+  `pos`; Crimean Tatar, Gagauz, Altai, Tuvan, Khakas, Chuvash and Khalaj have no processor `pos`.
+- **NER, sentiment and spelling correction** are available for all languages with an [LLM](llm.md).
+- **Iranian Azerbaijani and Old Turkic** have no morphological analyser, tagger or parser: tokenizer, dictionary and
+  transliteration only, plus translation, embeddings and speech recognition for Iranian Azerbaijani.
 
 ## Oghuz Branch
 
@@ -46,7 +55,7 @@ The table below shows all supported languages with their available scripts and p
 | [Bashkir](https://en.wikipedia.org/wiki/Bashkir_language) | `bak` | Cyrl | ■▲ | ◆ ◈ | ▲ ◇ | ▲ ◈ ▣ | ▲ ◇ | — | ★ | ★ | ◎ | ▣ |
 | [Crimean Tatar](https://en.wikipedia.org/wiki/Crimean_Tatar_language) | `crh` | Latn, Cyrl | ■ | ◆ ◈ | ◈ | ◈ ▣ | — | — | ★ | ★ | ◎ | ▣ |
 | [Karakalpak](https://en.wikipedia.org/wiki/Karakalpak_language) | `kaa` | Latn, Cyrl | ■ | ◆ ◈ | ◇ ◈ | ◈ ▣ | ◇ | — | — | — | ◎ | ▣ |
-| [Nogai](https://en.wikipedia.org/wiki/Nogai_language) | `nog` | Cyrl | ■ | ◆ ◈ | ◇ ◈ | ◈ ▣ | ◇  | — | — | — | ◎ | ▣ |
+| [Nogai](https://en.wikipedia.org/wiki/Nogai_language) | `nog` | Cyrl | ■ | ◆ ◈ | ◇ ◈ | ◈ ▣ | ◇ | — | — | — | ◎ | ▣ |
 | [Kumyk](https://en.wikipedia.org/wiki/Kumyk_language) | `kum` | Cyrl | ■ | ◆ ◈ | ◇ ◈ | ◈ ▣ | ◇ | — | — | — | ◎ | ▣ |
 | [Karachay-Balkar](https://en.wikipedia.org/wiki/Karachay-Balkar_language) | `krc` | Cyrl | ■ | ◆ ◈ | ◇ ◈ | ◈ ▣ | ◇ | — | — | — | ◎ | ▣ |
 

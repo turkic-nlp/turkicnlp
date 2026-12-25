@@ -205,9 +205,6 @@ class TestCustomStanzaUnit:
     def test_ner_not_available_for_custom(self):
         """NER pipelines raise ValueError for custom stanza languages."""
         with pytest.raises(ValueError, match="NER is not available"):
-            _StanzaManager.get_full_ner_pipeline("uzb")
-
-        with pytest.raises(ValueError, match="NER is not available"):
             _StanzaManager.get_pretokenized_ner_pipeline("uzb")
 
 

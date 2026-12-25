@@ -165,7 +165,7 @@ class MorphemeAnnotator:
                 self.stats["total_lines"] += 1
 
         stats_path = output_path.with_suffix(".annotation_stats.json")
-        with open(stats_path, "w") as f:
+        with open(stats_path, "w", encoding="utf-8") as f:
             json.dump(dict(self.stats), f, indent=2)
 
         self._print_summary()

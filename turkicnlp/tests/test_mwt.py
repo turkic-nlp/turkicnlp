@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from turkicnlp.models.document import Document
+from turkicnlp.models.document import Document, Sentence, Token, Word
 from turkicnlp.processors.mwt import MWTProcessor
 from turkicnlp.processors.tokenizer import RegexTokenizer
 from turkicnlp.processors.tokenizer_arabic import ArabicScriptTokenizer
@@ -98,3 +98,16 @@ def test_mwt_no_rule_no_change() -> None:
 
     assert not doc.sentences[0].tokens[0].is_mwt
     assert doc.sentences[0].tokens[0].text == "Merhaba"
+
+
+def test_mwt_keeps_tokens_that_are_already_expanded():
+    words = [Word(id=1, text="Evde"), Word(id=2, text="ki"), Word(id=3, text="doğrudur")]
+    doc = Document(text="Evdeki doğrudur", lang="tur", sentences=[Sentence(
+        text="Evdeki doğrudur", words=words,
+        tokens=[Token(id=(1, 2), text="Evdeki", words=words[:2]), Token(id=(3,), text="doğrudur", words=words[2:])],
+    )])
+    mwt = MWTProcessor("tur")
+    mwt.load("")
+    mwt.process(doc)
+    assert [w.text for w in doc.words] == ["Evde", "ki", "doğru", "dur"]
+    assert [t.id for t in doc.sentences[0].tokens] == [(1, 2), (3, 4)]

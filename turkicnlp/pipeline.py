@@ -42,8 +42,13 @@ PROCESSOR_ORDER: list[str] = [
 # default: they download large models or need optional extras. Request them
 # explicitly, e.g. ``Pipeline("kaz", processors=["tokenize", "translate"])``.
 OPTIONAL_PROCESSORS: frozenset[str] = frozenset(
-    {"asr", "translate", "embeddings", "sentiment", "sp_tokenize", "morpheme_tokenize", "langid",
-     "spellcheck", "lexicon"}
+    {"asr", "translate", "embeddings", "sentiment", "sp_tokenize", "spellcheck", "lexicon"}
+)
+
+# Backends that work for some languages only. They are never picked for a language whose
+# catalog entry doesn't list them.
+LANGUAGE_BACKENDS: frozenset[str] = frozenset(
+    {"stanza", "multilingual_glot500_model", "multilingual_glot500_morph"}
 )
 
 # Processors that check their lemmas against the TurkicLex lexicon.
@@ -179,7 +184,6 @@ class Pipeline:
                 )
 
         self._transliterator: Optional[Transliterator] = None
-        self._transliterate_back_enabled = False
         source_script = self._script or self._script_config.primary
 
         if transliterate_to:
@@ -196,7 +200,10 @@ class Pipeline:
                 try:
                     self._set_bridge(source_script, model_script)
                 except ValueError:
-                    pass
+                    raise ValueError(
+                        f"There are no models for '{lang}' in {source_script}, and it can't be "
+                        f"transliterated to {model_script}."
+                    ) from None
 
         if self._autoload:
             self._build_processors()
@@ -230,11 +237,6 @@ class Pipeline:
 
     def _set_bridge(self, source: Script, target: Script) -> None:
         self._transliterator = self._make_bridge(source, target)
-        try:
-            Transliterator(self.lang, target, source)
-            self._transliterate_back_enabled = True
-        except ValueError:
-            self._transliterate_back_enabled = False
         self._model_script = target
 
     def _lang_catalog(self) -> dict:
@@ -283,7 +285,10 @@ class Pipeline:
             return backend
         if proc_name == "tokenize":
             return "rule_arabic" if self._model_script == Script.PERSO_ARABIC else "rule"
-        implemented = ProcessorRegistry.implemented_backends(proc_name)
+        implemented = [
+            b for b in ProcessorRegistry.implemented_backends(proc_name)
+            if b not in LANGUAGE_BACKENDS
+        ]
         if "llm" in implemented:
             return "llm"
         return implemented[0] if implemented else None
@@ -309,13 +314,14 @@ class Pipeline:
                 if explicit and proc_name in requested:
                     raise ValueError(
                         f"No backend available for processor '{proc_name}' "
-                        f"({self.lang}, {self._model_script}). Pass "
-                        f"{proc_name}_backend=... to choose one."
+                        f"({self.lang}, {self._model_script}). This language has: "
+                        f"{', '.join(sorted(proc_catalog))}."
                     )
                 raise ValueError(
                     f"Processor '{proc_name}' is needed by "
-                    f"{[p for p in requested]} but has no backend for "
-                    f"{self.lang} ({self._model_script})."
+                    f"{list(requested)} but has no backend for "
+                    f"{self.lang} ({self._model_script}). This language has: "
+                    f"{', '.join(sorted(proc_catalog))}."
                 )
             cls = ProcessorRegistry.get(proc_name, backend)
             if not getattr(cls, "IMPLEMENTED", True) and backend_key_missing(
@@ -378,7 +384,7 @@ class Pipeline:
     def _load_plan(self, plan: list[tuple[str, str]]) -> None:
         import importlib.util
 
-        from turkicnlp.resources.downloader import download, hf_snapshot_complete
+        from turkicnlp.resources.downloader import download, ensure_model, hf_snapshot_complete
         from turkicnlp.resources.registry import ModelRegistry, ProcessorRegistry
 
         proc_catalog = self._proc_catalog()
@@ -432,15 +438,7 @@ class Pipeline:
 
                     download_stanza_custom(self.lang, proc_catalog)
             elif backend_type in ("apertium_fst", "neural_model"):
-                try:
-                    model_path = ModelRegistry.get_model_path(
-                        self.lang, proc_name, str(backend), script=script
-                    )
-                except FileNotFoundError:
-                    download(self.lang, processors=[proc_name], script=script)
-                    model_path = ModelRegistry.get_model_path(
-                        self.lang, proc_name, str(backend), script=script
-                    )
+                model_path = ensure_model(self.lang, proc_name, str(backend), script)
             # Glot500 backends download their shared model inside load().
 
             proc.load(str(model_path) if model_path is not None else "")
@@ -557,10 +555,8 @@ class Pipeline:
         self._reconcile_feats(doc)
 
         if bridge is not None:
-            reverse = self._reverse_bridge(bridge)
-            if reverse is not None:
-                _restore_original(doc, original_text, reverse)
-                doc.script = str(bridge.source)
+            _restore_original(doc, original_text, self._reverse_bridge(bridge))
+            doc.script = str(bridge.source)
 
         return doc
 
@@ -625,10 +621,11 @@ class Pipeline:
     def batch(self, texts: list[str], batch_size: int = 32) -> list[Document]:
         """Process multiple texts.
 
-        Texts are processed in chunks of ``batch_size``; within a chunk every
-        processor gets all documents at once through
-        :meth:`Processor.process_batch`, which neural and LLM backends use to
-        batch their model calls.
+        The result is the same as calling the pipeline on every text. The built-in
+        backends work on one document after another, so this is not faster (LLM
+        backends send the sentences of one document in parallel). A backend of your
+        own can override :meth:`Processor.process_batch`; it gets ``batch_size``
+        documents at once if the script is given and no processor writes word fields.
 
         Args:
             texts: List of input strings.
@@ -709,17 +706,13 @@ class Pipeline:
     def license_info(self) -> dict:
         """Return license information for all loaded components."""
         from turkicnlp.lexicon import LAYER_LICENSES
-        from turkicnlp.processors.morphology import ApertiumMorphProcessor
 
         info: dict = {"library": "Apache-2.0", "components": {}}
         for proc in self._processors:
-            if isinstance(proc, ApertiumMorphProcessor):
-                info["components"][proc.NAME] = {
-                    "license": "GPL-3.0",
-                    "note": "Apertium FST data downloaded separately; not bundled with library",
-                }
-            else:
-                info["components"][proc.NAME] = {"license": "Apache-2.0"}
+            component = {"license": proc.LICENSE}
+            if proc.LICENSE_NOTE:
+                component["note"] = proc.LICENSE_NOTE
+            info["components"][proc.NAME] = component
             lex = getattr(proc, "_lex", None)
             if lex is not None:
                 info["components"]["lexicon"] = {
@@ -749,7 +742,7 @@ def backend_key_missing(configs: dict, proc_name: str) -> bool:
     return configs.get(f"{proc_name}_backend") is None
 
 
-def _restore_original(doc: Document, original: str, reverse: Transliterator) -> None:
+def _restore_original(doc: Document, original: str, reverse: Optional[Transliterator]) -> None:
     """Map a document processed in the model script back to the input text.
 
     Word and token texts become the matching substrings of ``original`` and
@@ -757,7 +750,14 @@ def _restore_original(doc: Document, original: str, reverse: Transliterator) -> 
     are located with a running cursor: first by searching the back-
     transliterated token text, otherwise by aligning whitespace-separated
     chunks of the two texts.
+
+    ``reverse`` is ``None`` when there is no way back to the input script (Old Turkic
+    runes, Ottoman in Latin letters). Texts and offsets still come from the input;
+    lemmas and other generated text stay in the model script.
     """
+    def convert_back(text: str) -> str:
+        return reverse.transliterate(text) if reverse is not None else text
+
     model_text = doc.text
     doc._model_text = model_text  # type: ignore[attr-defined]
 
@@ -791,7 +791,7 @@ def _restore_original(doc: Document, original: str, reverse: Transliterator) -> 
 
     def locate(text: str, start: Optional[int], end: Optional[int]):
         nonlocal cursor
-        back = reverse.transliterate(text) if text else text
+        back = convert_back(text) if reverse is not None and text else ""
         if back:
             pos = original.find(back, cursor)
             if pos < 0:
@@ -816,13 +816,13 @@ def _restore_original(doc: Document, original: str, reverse: Transliterator) -> 
                 s_start = ts if s_start is None else s_start
                 s_end = te
             else:
-                tok.text = reverse.transliterate(tok.text)
+                tok.text = convert_back(tok.text)
             for w in tok.words:
                 if len(tok.words) == 1 and ts is not None:
                     w.text = tok.text
                     w.start_char, w.end_char = ts, te
                 else:
-                    w.text = reverse.transliterate(w.text)
+                    w.text = convert_back(w.text)
                     w.start_char, w.end_char = tok.start_char, tok.end_char
         # words not covered by tokens (processors that only fill sentence.words)
         if not sent.tokens:
@@ -834,27 +834,27 @@ def _restore_original(doc: Document, original: str, reverse: Transliterator) -> 
                     s_start = ws if s_start is None else s_start
                     s_end = we
                 else:
-                    w.text = reverse.transliterate(w.text)
+                    w.text = convert_back(w.text)
         for w in sent.words:
             if w.lemma:
-                w.lemma = reverse.transliterate(w.lemma)
+                w.lemma = convert_back(w.lemma)
             segs = getattr(w, "_morpheme_segments", None)
             if segs:
-                w._morpheme_segments = [reverse.transliterate(x) for x in segs]  # type: ignore[attr-defined]
+                w._morpheme_segments = [convert_back(x) for x in segs]  # type: ignore[attr-defined]
             morphs = getattr(w, "_morphemes", None)
             if morphs:
                 w._morphemes = [  # type: ignore[attr-defined]
-                    type(m)(reverse.transliterate(m.surface), m.label) for m in morphs
+                    type(m)(convert_back(m.surface), m.label) for m in morphs
                 ]
         if s_start is not None:
             sent.text = original[s_start:s_end]
         else:
-            sent.text = reverse.transliterate(sent.text)
+            sent.text = convert_back(sent.text)
         if sent.correction is not None:
-            sent.correction = reverse.transliterate(sent.correction)
+            sent.correction = convert_back(sent.correction)
         if sent.corrections:
             sent.corrections = [
-                (reverse.transliterate(old), reverse.transliterate(new))
+                (convert_back(old), convert_back(new))
                 for old, new in sent.corrections
             ]
         for ent in sent.entities:

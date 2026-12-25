@@ -5,7 +5,7 @@
 For a local model with vLLM or Ollama, OpenAI, Claude, or a Hugging Face model.
 
 Five processors (six backends) can use a large language model, for **all 24 languages** — including
-languages without any trained model, such as Khakas, Tuvan or Nogai. The toolkit sends the request, so you
+tasks for which a language has no trained model, such as NER in Khakas, Tuvan or Nogai. The toolkit sends the request, so you
 only say *which* LLM to use: a server URL plus an API key, or a local Hugging Face model id. The OpenAI-style
 API is spoken by OpenAI, Azure OpenAI, vLLM, Ollama, llama.cpp, LM Studio, OpenRouter and others; Claude is
 supported through Anthropic's OpenAI-compatible endpoint. No extra package is needed for the API case.
@@ -167,7 +167,7 @@ add examples with `ner_examples=[{"vars": {"tokens": [...]}, "answer": {...}}]`.
 | Option | Default | |
 |---|---|---|
 | `llm_model` | env `TURKICNLP_LLM_MODEL` | model name / Hugging Face id |
-| `llm_base_url` | env `TURKICNLP_LLM_BASE_URL`, else `https://api.openai.com/v1` | e.g. `http://localhost:8000/v1` (vLLM), `http://localhost:11434/v1` (Ollama) |
+| `llm_base_url` | env `TURKICNLP_LLM_BASE_URL` or `OPENAI_BASE_URL`, else `https://api.openai.com/v1` | e.g. `http://localhost:8000/v1` (vLLM), `http://localhost:11434/v1` (Ollama) |
 | `llm_api_key` | env `TURKICNLP_LLM_API_KEY`; `OPENAI_API_KEY` only when `llm_base_url` is `api.openai.com`; `ANTHROPIC_API_KEY` for `anthropic` | sent as `Authorization: Bearer …`; masked in `repr(LLMConfig)` (as are header values) |
 | `llm_provider` | `openai` | `anthropic` (Claude), `hf` (local `transformers` model) |
 | `llm_headers`, `llm_extra_body` | – | extra HTTP headers (e.g. Azure `api-key`) / request fields |

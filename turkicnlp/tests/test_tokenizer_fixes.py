@@ -231,7 +231,7 @@ def _norm(text: str) -> str:
 
 
 def test_rule_files_found() -> None:
-    assert len(_RULE_FILES) >= 23
+    assert {p.stem for p in _RULE_FILES} >= {"kaz", "kir", "ota", "tur"}
 
 
 @pytest.mark.parametrize("path", _RULE_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")

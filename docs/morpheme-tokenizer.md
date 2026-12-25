@@ -11,6 +11,9 @@ analysis is segmented instead. For words that neither explains, the lemma and fe
 [TurkicLex lexicon](lexicon.md) lists are used (`result.source == "lexicon"`). It also
 works with only one of these sources, with lower accuracy. `MorphemeTokenizer(lang, lexicon=False)` leaves the lexicon out.
 
+`load()` downloads what is missing: the Apertium transducer, the lexicon and the Glot500 model (one for all
+languages). `print(tok)` shows which of them are in use.
+
 On a 483-word test set covering 13 word categories in 20 languages, the hybrid segments 89% of the words exactly
 (Apertium only: 79%, neural only: 68%; measured with version 0.5.0, without the lexicon). The test set and the evaluation script are in the paper's companion
 repository; segmentation is weakest for derivation and in languages with small Apertium lexicons
@@ -64,5 +67,9 @@ print(result.labeled)
 # [('bola', 'STEM'), ('lar', 'PLUR'), ('ning', 'GEN')]
 ```
 
-Suffix allomorph tables exist for 23 languages (`turkicnlp/resources/morpheme_rules.json`; all except Old Turkic); the Apertium path is
-available for the 20 languages with a transducer. Results are cached per word (`MorphemeTokenizer(lang, cache_size=...)`).
+It works for 22 languages: 20 with an Apertium transducer, Ottoman Turkish and Khalaj with the neural model and the
+lexicon only. There is a suffix table for Iranian Azerbaijani, too (`turkicnlp/resources/morpheme_rules.json`), but no
+analyser, and its lexicon is too small: words stay whole. Old Turkic has neither. Results are cached per word (`MorphemeTokenizer(lang, cache_size=...)`).
+
+`tok.segment_text("…")` splits a text into words first and returns one result per word. The tokenizer is not a pipeline
+processor; `tok.process(doc)` adds the morphemes to the words of a document (`word._morphemes`).

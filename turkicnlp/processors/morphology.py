@@ -1,9 +1,8 @@
 """
-Morphological analysis processors.
+Morphological analysis with Apertium transducers.
 
-Provides :class:`ApertiumMorphProcessor` (HFST-native FST loading, no system
-Apertium install needed) and :class:`NeuralMorphProcessor` (character-level
-neural analyzer).
+Provides :class:`ApertiumMorphProcessor` (reads the compiled transducers itself, no
+system Apertium install needed).
 """
 
 from __future__ import annotations
@@ -41,6 +40,8 @@ class ApertiumMorphProcessor(Processor):
     NAME = "morph"
     PROVIDES = ["lemma", "pos", "feats"]
     REQUIRES = ["tokenize"]
+    LICENSE = "GPL-3.0"
+    LICENSE_NOTE = "Apertium FST data downloaded separately; not bundled with library"
     _HYPHEN_CHARS = {"-", "‐", "‑", "‒", "–", "—", "―"}
 
     def __init__(
@@ -50,7 +51,6 @@ class ApertiumMorphProcessor(Processor):
         config: Optional[dict] = None,
     ) -> None:
         super().__init__(lang, script, config)
-        self.apertium_lang = self.config.get("apertium_lang", lang)
         self._analyzer = None       # resources.fst.Transducer
         self._generator = None      # resources.fst.Transducer (optional)
         self._tag_mapper = None
@@ -113,7 +113,7 @@ class ApertiumMorphProcessor(Processor):
         metadata_path = model_path / "metadata.json"
         if metadata_path.exists():
             try:
-                metadata = json.loads(metadata_path.read_text())
+                metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
                 if metadata.get("script"):
                     fst_script = Script(metadata["script"])
             except json.JSONDecodeError:
@@ -141,7 +141,7 @@ class ApertiumMorphProcessor(Processor):
                     upos = entry.get("upos", "")
                     feats = entry.get("feats", "_")
                     for form in entry.get("forms", []):
-                        key = form.lower()
+                        key = self._lower(form)
                         if key not in self._lexicon:
                             self._lexicon[key] = []
                         self._lexicon[key].append((upos, feats))
@@ -187,7 +187,7 @@ class ApertiumMorphProcessor(Processor):
                 if self._needs_translit and self._to_fst_translit:
                     surface = self._to_fst_translit.transliterate(surface)
 
-                readings_by_word.append(self._analyze_with_fallback(surface))
+                readings_by_word.append(self._word_readings(surface, sentence.words, idx))
 
             tagged_readings = self._tagger_disambiguate(sentence.words, readings_by_word)
 
@@ -254,7 +254,7 @@ class ApertiumMorphProcessor(Processor):
     def _is_question_particle(text: str) -> bool:
         """Return True if *text* looks like a Turkic question particle.
 
-        Covers the common vowel-harmony sets across all 21 supported languages:
+        Covers the common vowel-harmony sets of the languages with a transducer:
         Latin-script (mi/mı/mu/mü/my, ma/me, ba/be/pa/pe) and Cyrillic-script
         (мы/ме/мо/мү, ма/ме, ба/бе/па/пе, дуо, бе).
         """
@@ -346,18 +346,18 @@ class ApertiumMorphProcessor(Processor):
 
         normalized = self._normalize_hyphens(self._normalize_for_lookup(surface))
         add(surface)
-        add(surface.lower())
+        add(self._lower(surface))
         add(normalized)
-        add(normalized.lower())
+        add(self._lower(normalized))
 
         # Remove stress accents only (keeps й, ё, ў, ӑ, ...).
         destressed = self._strip_stress_marks(normalized)
         add(destressed)
-        add(destressed.lower())
+        add(self._lower(destressed))
 
         stripped = self._strip_diacritics(normalized)
         add(stripped)
-        add(stripped.lower())
+        add(self._lower(stripped))
 
         return candidates
 
@@ -367,6 +367,31 @@ class ApertiumMorphProcessor(Processor):
             if readings:
                 return readings
         return []
+
+    def _word_readings(self, surface: str, sentence_words: list, word_index: int) -> list[dict]:
+        """Readings of a word in its sentence.
+
+        The first word of a sentence is capitalised anyway. If the transducer only has a name
+        for it (Turkish *Ben*, Uzbek *Men*), the readings of the lower-case word (the pronoun
+        "I") are added, so that the disambiguation can choose.
+        """
+        readings = self._analyze_with_fallback(surface)
+        if (
+            readings
+            and surface[:1].isupper()
+            and all(r["pos"] == "np" for r in readings)
+            and self._is_sentence_initial(sentence_words, word_index)
+        ):
+            known = {r["raw"] for r in readings}
+            lowered = self._analyze(self._lower(self._normalize_for_lookup(surface)))
+            readings = readings + [r for r in lowered if r["raw"] not in known]
+        return readings
+
+    def _lower(self, text: str) -> str:
+        """Lower case with the dotted and dotless i of the language (*Irmak* -> *ırmak*)."""
+        from turkicnlp.processors.morpheme_tokenizer import _turkic_lower
+
+        return _turkic_lower(text, self.lang)
 
     def _lexeme_key(self, text: str) -> str:
         normalized = self._normalize_hyphens(self._normalize_for_lookup(text))
@@ -426,7 +451,7 @@ class ApertiumMorphProcessor(Processor):
                 left_key = self._lexeme_key(parts[0])
                 right_key = self._lexeme_key(parts[1])
                 if left_key == right_key:
-                    return {"lemma": parts[0].lower(), "upos": "ADV", "feats": "_"}
+                    return {"lemma": self._lower(parts[0]), "upos": "ADV", "feats": "_"}
 
         if self._is_cased_script(text) and text[:1].isupper():
             if not self._is_sentence_initial(sentence_words, word_index):
@@ -436,7 +461,7 @@ class ApertiumMorphProcessor(Processor):
         lex_entries = self._lookup_lexicon(text)
         if lex_entries:
             upos, feats = lex_entries[0]
-            return {"lemma": text.lower(), "upos": upos, "feats": feats}
+            return {"lemma": self._lower(text), "upos": upos, "feats": feats}
 
         return None
 
@@ -470,11 +495,6 @@ class ApertiumMorphProcessor(Processor):
             }
         return None
 
-    def _reciprocal_lemma(self, text: str) -> str:
-        normalized = self._normalize_hyphens(self._normalize_for_lookup(text))
-        head = normalized.split("-", 1)[0] if "-" in normalized else normalized
-        return head.lower()
-
     @staticmethod
     def _is_sentence_initial(sentence_words: Optional[list], word_index: Optional[int]) -> bool:
         if sentence_words is None or word_index is None:
@@ -491,12 +511,12 @@ class ApertiumMorphProcessor(Processor):
         When transliteration is active (e.g. Latin Kazakh → Cyrillic FST),
         also checks the transliterated form so the Cyrillic lexicon matches.
         """
-        entries = self._lexicon.get(text.lower())
+        entries = self._lexicon.get(self._lower(text))
         if entries:
             return entries
         if self._needs_translit and self._to_fst_translit:
             try:
-                translit_key = self._to_fst_translit.transliterate(text).lower()
+                translit_key = self._lower(self._to_fst_translit.transliterate(text))
                 entries = self._lexicon.get(translit_key)
                 if entries:
                     return entries
@@ -713,8 +733,6 @@ class ApertiumMorphProcessor(Processor):
         if self._analyzer is None:
             return []
 
-        import re
-
         try:
             results = self._analyzer.lookup(surface)
         except Exception:
@@ -887,11 +905,14 @@ class ApertiumMorphProcessor(Processor):
 
         readings.sort(
             key=lambda r: (
-                r.get("weight", 0.0),
+                # Whole numbers mark guesses and rare readings. The Sakha transducer adds
+                # corpus weights below 0.001: too small to outrank context and dictionary.
+                round(r.get("weight", 0.0), 2),
                 -context_score(r),
                 pos_priority.get(r.get("pos", ""), 99),
                 len(r.get("feats", [])),
                 third_person_plural(r),
+                r.get("weight", 0.0),
             )
         )
         return readings[0]
@@ -953,27 +974,3 @@ class ApertiumMorphProcessor(Processor):
     def available_for_generation(self) -> bool:
         """Whether this processor can generate surface forms."""
         return self._generator is not None
-
-
-class NeuralMorphProcessor(Processor):
-    """Neural morphological analyzer using a character-level seq2seq model.
-
-    For languages without Apertium FSTs or as a higher-accuracy alternative.
-    """
-
-    IMPLEMENTED = False  # placeholder, see ROADMAP.md
-    NAME = "morph"
-    PROVIDES = ["lemma", "pos", "feats"]
-    REQUIRES = ["tokenize"]
-
-    def load(self, model_path: str) -> None:
-        """Load neural morphological analysis model."""
-        raise NotImplementedError(
-            "NeuralMorphProcessor.load not yet implemented."
-        )
-
-    def process(self, doc: Document) -> Document:
-        """Run neural morphological analysis on each word."""
-        raise NotImplementedError(
-            "NeuralMorphProcessor.process not yet implemented."
-        )

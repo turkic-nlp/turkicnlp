@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from turkicnlp.processors.morpheme_tokenizer import (
@@ -20,6 +22,7 @@ from turkicnlp.processors.morpheme_tokenizer import (
     _KAZ_SUFFIXES,
     _TUR_SUFFIXES,
 )
+from turkicnlp.resources import downloader
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -412,3 +415,28 @@ class TestSuffixTableCoverage:
         table, _ = _LANG_SUFFIX_MAP[lang]
         for case in ["acc", "dat", "loc", "abl"]:
             assert case in table, f"{lang} missing {case} case suffix"
+
+
+def test_morpheme_tokenizer_fetches_the_transducer(tmp_path, monkeypatch):
+    data = Path(__file__).parent / "data" / "tiny.automorf.hfst"
+    asked = []
+
+    def fake(lang, proc, backend, script):
+        asked.append((lang, proc, backend, script))
+        (tmp_path / "tur.automorf.hfst").write_bytes(data.read_bytes())
+        return tmp_path
+
+    monkeypatch.setattr(downloader, "ensure_model", fake)
+    monkeypatch.setattr("turkicnlp.processors.multilingual_morph_backend._MorphAnalyzerManager.get_model",
+                        lambda *a: (_ for _ in ()).throw(OSError("offline")))
+    tok = MorphemeTokenizer("tur")
+    tok.load()
+    assert asked == [("tur", "morph", "apertium", "Latn")]
+    assert tok.segment("evler").segments == ["ev", "ler"]
+
+
+def test_segment_text_splits_arabic_punctuation(monkeypatch):
+    tok = MorphemeTokenizer("uig")
+    tok._loaded = True
+    monkeypatch.setattr(tok, "segment", lambda w: w)
+    assert tok.segment_text("باردىم، سەنچۇ؟") == ["باردىم", "،", "سەنچۇ", "؟"]

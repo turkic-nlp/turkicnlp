@@ -279,6 +279,7 @@ class LLMClient:
         if self.config.json_mode not in ("auto", "schema", "object", "none"):
             raise ValueError(f"Unknown json_mode '{self.config.json_mode}' (use 'auto', 'schema', 'object' or 'none')")
         self._send_temperature = self.config.temperature is not None
+        self._max_tokens_field = "max_tokens"
         # ``auto`` starts with a JSON schema and steps down (object → plain prompt) when the
         # server says it does not support the current response_format.
         self._auto_json = self.config.json_mode == "auto"
@@ -511,7 +512,8 @@ class LLMClient:
     def _chat_openai(self, messages: Messages, json_schema: Optional[dict], temperature: Optional[float],
                      max_tokens: int) -> str:
         for _ in range(6):  # each round removes one unsupported feature
-            body: dict[str, Any] = {"model": self.config.model, "messages": messages, "max_tokens": max_tokens}
+            body: dict[str, Any] = {"model": self.config.model, "messages": messages,
+                                    self._max_tokens_field: max_tokens}
             if temperature is not None and self._send_temperature:
                 body["temperature"] = temperature
             body.update(self.config.extra_body)
@@ -524,6 +526,10 @@ class LLMClient:
             try:
                 resp = self._post("/chat/completions", body)
             except _HTTPError as exc:
+                if exc.code == 400 and "max_tokens" in body and "max_completion_tokens" in exc.detail:
+                    # OpenAI's reasoning models have another name for this field
+                    self._max_tokens_field = "max_completion_tokens"
+                    continue
                 if exc.code == 400 and "temperature" in body and "temperature" in exc.detail.lower():
                     # e.g. newer Claude models accept no temperature below 1: stop sending it
                     if self._send_temperature:

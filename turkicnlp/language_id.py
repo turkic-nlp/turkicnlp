@@ -15,9 +15,8 @@ from turkicnlp.resources.registry import ModelRegistry
 _DEFAULT_REPO_ID = "cis-lmu/glotlid"
 _DEFAULT_FILENAME = "model_v3.bin"
 
-# GlotLID uses Glottolog-style language codes in labels for some languages.
-# Add overrides here when TurkicNLP uses ISO-639-3 but GlotLID expects a
-# different code.
+# GlotLID labels are ISO 639-3 codes with a script. Add overrides here when TurkicNLP uses
+# the code of a macrolanguage and GlotLID the one of the variety.
 _LANG_CODE_OVERRIDES: dict[str, str] = {
     "uzb": "uzn",  # Uzbek (Latn) in GlotLID is labeled as uzn_Latn
     "aze": "azj",  # North Azerbaijani in GlotLID is labeled as azj_Latn / azj_Cyrl

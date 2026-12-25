@@ -186,17 +186,16 @@ class Document:
         text: Original raw text.
         sentences: List of annotated sentences.
         script: Detected or specified script code (``Cyrl``, ``Latn``, ``Arab``).
-        script_segments: For mixed-script docs: ``[(start, end, script), ...]``.
         lang: ISO 639-3 language code, set by :class:`Pipeline`.
         embedding: Document-level dense vector representation.
         translation: Document-level machine translation output.
+        audio_segments: Time-aligned transcripts, set by :meth:`Pipeline.from_audio`.
     """
 
     text: str
     sentences: list[Sentence] = field(default_factory=list)
     _processor_log: list[str] = field(default_factory=list, repr=False)
     script: Optional[str] = None
-    script_segments: Optional[list[tuple[int, int, str]]] = None
     lang: Optional[str] = None
     embedding: Optional[list[float]] = None
     translation: Optional[str] = None
@@ -229,7 +228,8 @@ class Document:
             header.append(f"# script = {self.script}")
         body = "\n\n".join(s.to_conllu() for s in self.sentences)
         if header:
-            return "\n".join(header) + "\n\n" + body + "\n\n"
+            # Comments belong to a sentence in CoNLL-U: no empty line after them.
+            return "\n".join(header + [body] if body else header) + "\n\n"
         return body + "\n\n"
 
     def to_dict(self, full: bool = False) -> Any:

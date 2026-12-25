@@ -65,6 +65,12 @@ class _Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b'{"error": "temperature: only 1 is supported for this model"}')
             return
+        if body.get("model") == "reasoning" and "max_tokens" in body:
+            self.send_response(400)
+            self.end_headers()
+            self.wfile.write(b'{"error": "Unsupported parameter: \'max_tokens\' is not supported with this model. '
+                             b'Use \'max_completion_tokens\' instead."}')
+            return
         rf = body.get("response_format", {})
         user = body["messages"][-1]["content"]
         if body.get("model") == "too-long":
@@ -183,6 +189,12 @@ def test_config_from_env(monkeypatch):
     cfg = LLMConfig.from_options({})
     assert (cfg.model, cfg.base_url, cfg.api_key) == ("m", "http://host:1/v1", "k")
     assert "api_key" not in cfg.public_dict()
+
+
+def test_client_renames_max_tokens_for_reasoning_models(opts):
+    client = LLMClient.from_options({**opts, "llm_model": "reasoning"})
+    assert client.chat([{"role": "system", "content": "x"}, {"role": "user", "content": "hi"}]) == "Free-form answer."
+    assert REQUESTS[-1]["body"]["max_completion_tokens"] == 2048
 
 
 def test_unreachable_server_raises(tmp_path):
@@ -322,7 +334,6 @@ def test_apertium_llm_disambiguation(opts):
     proc.client = C.from_options(opts)
     proc.prompt = P.load("morph_disambiguate")
     proc.extra_examples, proc.n_examples, proc.max_options, proc.on_error = None, 3, 8, "warn"
-    proc._llm_calls = proc._llm_failures = 0
     words = [Word(id=1, text="yarın"), Word(id=2, text="geldim")]
     doc = Document(text="yarın geldim", sentences=[Sentence(text="yarın geldim", tokens=[
         Token(id=(1,), text="yarın", words=[words[0]]), Token(id=(2,), text="geldim", words=[words[1]])],
@@ -689,7 +700,6 @@ def _apertium_proc(opts, **config):
     proc.client = LLMClient.from_options(opts)
     proc.prompt = PromptTemplate.load("morph_disambiguate")
     proc.extra_examples, proc.n_examples, proc.max_options, proc.on_error = None, 3, 8, "warn"
-    proc._llm_calls = proc._llm_failures = 0
     return proc
 
 

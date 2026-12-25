@@ -14,7 +14,9 @@ import numpy as np
 import pytest
 
 from turkicnlp.language_id import LanguageDetection
+from turkicnlp.resources import downloader
 from turkicnlp.resources.fasttext_model import FastTextModel
+from turkicnlp.resources.registry import ModelRegistry
 
 DATA = Path(__file__).parent / "data"
 
@@ -77,3 +79,26 @@ def test_import_does_not_load_the_model_libraries():
     code = "import sys, turkicnlp; print([m for m in ('torch', 'transformers', 'stanza') if m in sys.modules])"
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "[]"
+
+
+def test_interrupted_download_is_repeated(tmp_path, monkeypatch):
+    folder = tmp_path / "kaz" / "Cyrl" / "morph" / "apertium"
+    folder.mkdir(parents=True)          # left behind by a failed download
+    calls = []
+
+    def fake(lang, processors=None, script=None, **kw):
+        calls.append((lang, processors, script))
+        (folder / "metadata.json").write_text("{}")
+
+    monkeypatch.setattr(downloader, "download", fake)
+    with ModelRegistry.using_dir(tmp_path):
+        assert downloader.ensure_model("kaz", "morph", "apertium", "Cyrl") == folder
+        assert downloader.ensure_model("kaz", "morph", "apertium", "Cyrl") == folder
+    assert calls == [("kaz", ["morph"], "Cyrl")]
+
+
+def test_download_uses_model_dir_for_stanza(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(downloader, "_download_stanza_model", lambda lang: seen.append(ModelRegistry.default_dir()))
+    downloader.download("kaz", processors=["tokenize"], model_dir=str(tmp_path))
+    assert seen == [tmp_path]

@@ -32,9 +32,12 @@ def test_klj_does_not_pull_in_pos():
     assert "pos" not in names
 
 
-def test_implemented_backends_skip_placeholders():
-    assert "neural" not in ProcessorRegistry.implemented_backends("pos")
-    assert "neural" not in ProcessorRegistry.implemented_backends("lemma")
+def test_implemented_backends_skip_placeholders(monkeypatch):
+    class Placeholder(ProcessorRegistry.get("lemma", "dictionary")):
+        IMPLEMENTED = False
+
+    monkeypatch.setitem(ProcessorRegistry._registry["lemma"], "planned", Placeholder)
+    assert "planned" not in ProcessorRegistry.implemented_backends("lemma")
     assert "dictionary" in ProcessorRegistry.implemented_backends("lemma")
     assert ProcessorRegistry.get_any("lemma").IMPLEMENTED
 

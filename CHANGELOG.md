@@ -14,6 +14,46 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
   the plural. Forms with a plural suffix stay plural.
 - **The Stanza models of Azerbaijani, Uzbek, Turkmen, Tatar and Bashkir load on a new computer.** `Pipeline("aze")` downloaded
   the tokenizer only and then stopped with `Custom Stanza model not found: …/tagger.pt`. All files are now downloaded first.
+- **Pronouns and nouns at the beginning of a sentence are no longer names.** Apertium lists *Ben* and *Men* as names, so Turkish
+  *Ben okula gittim* and Uzbek *Men maktabga bordim* began with a `PROPN`. The first word of a sentence is now looked up in
+  lower case, too.
+- **Sakha (Yakut):** tiny corpus weights in the transducer outranked everything else (*мин* "I" was a noun, *аахта* "read" as well).
+- Apertium look-up uses the dotless ı of the language: *Irmak* at the beginning of a sentence was unknown.
+- **`MorphemeTokenizer.load()` downloads the Apertium transducer.** Before, it worked without it, and less accurately,
+  unless `turkicnlp.download()` had been called.
+- `MorphemeTokenizer.segment_text()` separates punctuation in Perso-Arabic script.
+- **`nlp.license_info` names the licence of NLLB** (CC BY-NC 4.0, non-commercial); it said Apache-2.0.
+- Old Turkic runes and Ottoman in Latin letters: words, offsets, `doc.text` and `doc.script` refer to your input, not to its
+  transliteration.
+- `turkicnlp.download(model_dir=...)` puts Stanza and Glot500 models into this folder, too.
+- An interrupted download of an Apertium transducer is repeated; before, the pipeline kept failing until you called `download()`.
+- LLM backend: works with OpenAI models that want `max_completion_tokens`.
+- CoNLL-U: no empty line between the `# lang` and `# script` comments and the first sentence.
+- `mwt` keeps tokens that the tokenizer has already split.
+- Files of the package are read as UTF-8 on Windows, too (translation, multi-word tokens).
+- Asking for a processor that a language doesn't have (`Pipeline("gag", processors=["pos"])`) names the ones that it has;
+  `Pipeline(script="CTS")` is rejected with a clear message.
+
+### Changed
+
+- The rule-based backend of `mwt` is called `rule`; `neural` still works. Old Turkic has no `mwt` step any more: it did nothing.
+- Download progress prints every percentage only once.
+
+### Removed
+
+- Parts that only raised `NotImplementedError`: the backends `neural` of `tokenize`, `morph`, `pos`, `lemma`, `depparse` and
+  `sentiment`, and the package `turkicnlp.training`.
+- Unused: `turkicnlp.utils.unicode_utils`, `ProcessorRegistry.available_for()`, `Document.script_segments` (never filled),
+  empty multi-word-token files, one-off scripts that had filled the closed-class lexicons, `requirements-dev.txt`
+  (use `pip install -e ".[dev]"`) and `pytest.ini` (now in `pyproject.toml`).
+
+### Documentation
+
+- New page about the [tokenizer](docs/tokenization.md); settings, batch and file processing, and generation of forms are described.
+- Every claim was compared with the code: the morpheme tokenizer covers 22 languages, not 23 (it can't split Iranian Azerbaijani),
+  the neural morphology model 22; no pretrained models exist for `sp_tokenize`; `mwt` has rules for four languages.
+- The table of lexicon gains was measured again with the current data. `examples/transcribe_audio.py` is the script that the
+  speech recognition page describes.
 
 ## 0.6.3
 
@@ -122,6 +162,14 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 ### Fixed
 
 - `Pipeline(lang)` crashed with `NotImplementedError` for crh, chv, gag, alt, tyv, kjh and klj.
+- `Pipeline(lang)` without `processors` loaded everything in the catalog, NLLB, speech recognition and both morphology
+  analysers included. It now loads the core set.
+- The Apertium transducer was picked at random when a release has several: Karachay-Balkar loaded a romanised one, so every
+  Cyrillic word came out as `X`.
+- Stress accents blocked the Apertium look-up (krc *барды́*).
+- Apertium tags: `<ifi>`, the past in -DI, was `Evident=Nfh` and is now `Tense=Past`; converbs, participles, verbal nouns, the
+  question clitic and the copula were not mapped at all.
+- NLLB translations contained HTML entities such as `&apos;`.
 - Empty or whitespace-only input crashed every processor after tokenization.
 - Old Turkic letters from U+10C14 onwards were shifted (𐱅𐰇𐰼𐰚 now gives `törk`).
 - Character offsets were wrong after the first sentence or with leading or repeated whitespace; the Arabic

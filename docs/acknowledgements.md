@@ -101,7 +101,7 @@ Reference:
 
 ## Other Organisations
 
-- [Apertium](https://apertium.org/) — morphological transducers covering 20+ Turkic languages
+- [Apertium](https://apertium.org/) — morphological transducers for 20 of the languages
 - [SIGTURK](https://sigturk.github.io/) — ACL Special Interest Group on Turkic Languages
 - [ISSAI](https://issai.nu.edu.kz/) — Institute of Smart Systems and Artificial Intelligence, Nazarbayev University, for Kazakh NLP resources
 - [Universal Dependencies](https://universaldependencies.org/) — the framework and community behind Turkic treebanks

@@ -1,5 +1,5 @@
 """
-TurkicNLP: NLP toolkit for 20+ Turkic languages.
+TurkicNLP: NLP toolkit for 24 Turkic languages.
 
 A pip-installable Python NLP library inspired by Stanza's modular architecture,
 with adaptations for the low-resource, morphologically rich Turkic language family.

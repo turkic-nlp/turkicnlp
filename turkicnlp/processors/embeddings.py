@@ -4,12 +4,11 @@ NLLB-based sentence/document embedding processor.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from turkicnlp.models.document import Document, Sentence
 from turkicnlp.processors.base import Processor
-from turkicnlp.processors._nllb_shared import to_cpu, to_device
+from turkicnlp.processors._nllb_shared import resolve_local_model_dir, to_cpu, to_device
 
 _NLLB_LANG_MAP: dict[str, str] = {
     "aze": "azj_Latn",
@@ -34,6 +33,8 @@ class NLLBEmbeddingsProcessor(Processor):
     NAME = "embeddings"
     PROVIDES = ["embeddings"]
     REQUIRES = []
+    LICENSE = "CC-BY-NC-4.0"
+    LICENSE_NOTE = "NLLB-200 model: non-commercial use only"
 
     def load(self, model_path: str) -> None:
         """Load tokenizer + seq2seq model and keep encoder for embeddings."""
@@ -61,7 +62,7 @@ class NLLBEmbeddingsProcessor(Processor):
                 "Set `embeddings_src_lang=...` in Pipeline config."
             )
 
-        local_model_dir = self._resolve_local_model_dir(model_name, Path(model_path))
+        local_model_dir = resolve_local_model_dir(model_name, Path(model_path))
         load_from = str(local_model_dir) if local_model_dir else model_name
 
         print(
@@ -73,36 +74,7 @@ class NLLBEmbeddingsProcessor(Processor):
         self._device = select_device(bool(self.config.get("use_gpu", False)))
         self._model = load_nllb_model(load_from, self._device)
         self._encoder = self._model.get_encoder()
-        self._src_lang = str(src_lang)
         self._loaded = True
-
-    def _resolve_local_model_dir(self, model_name: str, model_path: Path) -> Path | None:
-        # Primary location for NLLB in TurkicNLP: shared Hugging Face cache.
-        try:
-            from turkicnlp.resources.registry import ModelRegistry
-
-            shared = (
-                ModelRegistry.default_dir() / "huggingface" / str(model_name).replace("/", "--")
-            )
-            if (shared / "config.json").exists():
-                return shared
-        except Exception:
-            pass
-
-        # Backward compatibility with previously downloaded per-language metadata.
-        metadata_path = model_path / "metadata.json"
-        if metadata_path.exists():
-            metadata = json.loads(metadata_path.read_text())
-            shared = metadata.get("shared_model_dir")
-            if shared and Path(shared).exists():
-                return Path(shared)
-            local = metadata.get("local_model_dir")
-            if local and Path(local).exists():
-                return Path(local)
-        model_subdir = model_path / "model"
-        if model_subdir.exists():
-            return model_subdir
-        return None
 
     def _encode_texts(self, texts: list[str]) -> list[list[float]]:
         encoded = self._tokenizer(

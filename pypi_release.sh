@@ -1,2 +1,3 @@
 #!/bin/bash
-python -m twine upload dist/* -u __token__ -p API_TOKEN_HERE
+# twine asks for the API token (or takes it from TWINE_PASSWORD): never write it into this file.
+python -m twine upload dist/* -u __token__

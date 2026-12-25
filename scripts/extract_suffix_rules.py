@@ -122,10 +122,6 @@ def _turkic_lower(text: str) -> str:
     return "".join(result)
 
 
-def _get_vowels(script: str):
-    return _CY_VOWELS if script == "Cyrl" else _LA_VOWELS
-
-
 def _get_back_vowels(script: str):
     return _CY_BACK_V if script == "Cyrl" else _LA_BACK_V
 
@@ -252,22 +248,6 @@ VERB_NONFINITE_MAP = {
     frozenset({"participle", "prospective"}): "prc_fut",
     frozenset({"converb"}): "gna_perf",
     frozenset({"verbal-noun"}): "ger",
-}
-
-# Person tags
-PERSON_MAP = {
-    frozenset({"first-person", "singular"}): "p1sg",
-    frozenset({"second-person", "singular"}): "p2sg",
-    frozenset({"first-person", "plural"}): "p1pl",
-    frozenset({"second-person", "plural"}): "p2pl",
-    frozenset({"third-person", "plural"}): "p3pl",
-    # Formal 2sg in Kazakh
-    frozenset({"formal", "second-person", "singular"}): "p2sg_frm",
-    frozenset({"informal", "second-person", "singular"}): "p2sg",
-    frozenset({"formal", "second-person", "plural"}): "p2pl_frm",
-    frozenset({"informal", "second-person", "plural"}): "p2pl",
-    frozenset({"formal", "plural", "second-person"}): "p2pl_frm",
-    frozenset({"informal", "plural", "second-person"}): "p2pl",
 }
 
 # Tags to ignore entirely
@@ -988,8 +968,7 @@ def build_json(dict_dir: str, output_path: str):
 
 def main():
     parser = argparse.ArgumentParser(description="Extract suffix rules from Wiktionary dictionaries")
-    parser.add_argument("--dict-dir", type=str,
-                        default="/Users/sherzodhakimov/Work/Projects/turkic-nlp/train-unified-models/dictionaries",
+    parser.add_argument("--dict-dir", type=str, required=True,
                         help="Path to directory containing Wiktionary JSONL files")
     parser.add_argument("--output", type=str,
                         default="turkicnlp/resources/morpheme_rules.json",

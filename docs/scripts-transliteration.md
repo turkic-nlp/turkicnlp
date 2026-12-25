@@ -5,6 +5,10 @@
 ## Multi-Script Support
 
 ```python
+import turkicnlp
+
+nlp = turkicnlp.Pipeline("kaz")
+
 # Kazakh — auto-detects Cyrillic vs Latin
 doc = nlp("Мен мектепке бардым")    # Cyrillic
 doc = nlp("Men mektepke bardym")     # Latin
@@ -13,9 +17,10 @@ doc = nlp("Men mektepke bardym")     # Latin
 nlp_cyrl = turkicnlp.Pipeline("kaz", script="Cyrl")
 nlp_latn = turkicnlp.Pipeline("kaz", script="Latn")
 
-# Transliteration bridge — run Cyrillic model on Latin input
-nlp = turkicnlp.Pipeline("kaz", script="Latn", transliterate_to="Cyrl")
 ```
+
+The Kazakh models are Cyrillic: Latin input is transliterated for them, and the results are mapped back to your text.
+This happens by itself; `transliterate_to="Cyrl"` names the script of the models explicitly.
 
 ## Uyghur (Perso-Arabic)
 
@@ -67,7 +72,7 @@ print(t.transliterate("مەكتەپ"))
 # Azerbaijani Latin → Cyrillic
 t = Transliterator("aze", Script.LATIN, Script.CYRILLIC)
 print(t.transliterate("Azərbaycan"))
-# → Азәрбайҹан
+# → Азәрбајҹан
 
 # Turkmen Latin → Cyrillic
 t = Transliterator("tuk", Script.LATIN, Script.CYRILLIC)
@@ -129,7 +134,7 @@ print(t.transliterate("\U00010C45\U00010C07\U00010C3C\U00010C1A"))  # 𐱅𐰇�
 
 ## Transliteration Support
 
-Bidirectional script conversion is available for all multi-script languages. The transliterator uses a greedy longest-match algorithm with per-language mapping tables.
+Script conversion is available for all multi-script languages, in both directions except for Ottoman and Old Turkic. The transliterator uses a greedy longest-match algorithm with per-language mapping tables.
 
 | Language | Direction | Scripts | Standard |
 |---|---|---|---|

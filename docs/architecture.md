@@ -12,7 +12,7 @@ Pipeline("tur", processors=["tokenize", "morph", "pos", "ner", "depparse"])
     │
     ├── script_detect    → script = "Latn"
     ├── tokenize         → sentences, tokens, words
-    ├── morph (Apertium) → lemma, pos, feats (via HFST)
+    ├── morph (Apertium) → lemma, pos, feats
     ├── pos (Stanza)     → UPOS, XPOS, feats (owns these fields)
     ├── ner (Stanza)     → BIO tags and entity spans
     └── depparse         → head, deprel
@@ -58,11 +58,11 @@ as `<name>_<option>=...` (e.g. `translate_tgt_lang="eng"`). Dependencies are add
 
 | Processor | Backends (default first where the catalog has several) | Adds | Loaded by default |
 |---|---|---|---|
-| `tokenize` | `rule`, `rule_arabic`, `stanza` | sentences, tokens, words | ✓ |
-| `mwt` | `neural` (rule-based), `stanza` | multi-word token expansion | ✓ (where available) |
-| `morph` | `apertium`, `llm`, `apertium_llm` | lemma, UPOS, feats (HFST / LLM / HFST + LLM choice) | ✓ (`apertium`) |
+| [`tokenize`](tokenization.md) | `stanza`, `rule`, `rule_arabic` | sentences, tokens, words | ✓ |
+| [`mwt`](tokenization.md#multi-word-tokens) | `rule`, `stanza` | multi-word token expansion | – (part of `tokenize=stanza`) |
+| `morph` | `apertium`, `llm`, `apertium_llm` | lemma, UPOS, feats (Apertium / LLM / Apertium + LLM choice) | ✓ (`apertium`) |
 | `morph_neural` | `multilingual_glot500_morph` | UPOS, feats, lemma | ✓ if no `morph` |
-| `pos` | `stanza`, `multilingual_glot500_model` | UPOS, XPOS, feats | ✓ |
+| `pos` | `stanza`, `multilingual_glot500_model` | UPOS; `stanza` also XPOS and feats | ✓ |
 | `feats` | `multilingual_glot500_morph` | UD features | ✓ |
 | `lemma` | `stanza`, `multilingual_glot500_morph`, `dictionary` ([TurkicLex](lexicon.md)) | lemma | ✓ |
 | `lexicon` | `turkiclex` | `word.entries`: dictionary entries of every word | – |
@@ -76,9 +76,10 @@ as `<name>_<option>=...` (e.g. `translate_tgt_lang="eng"`). Dependencies are add
 | `asr` | Omnilingual ASR (via `Pipeline.from_audio`) | transcript | – |
 
 `turkicnlp.list_processors("kaz")` lists what the catalog offers for a language; the `llm` backends work for every
-language and are not listed there. `sentiment` without a backend option uses `llm`. The placeholder backends
-`tokenize=neural`, `morph=neural`, `pos=neural`, `lemma=neural`, `depparse=neural` and
-`sentiment=neural` are registered but not implemented; the pipeline never selects them by itself.
+language and are not listed there, nor are the rule-based tokenizers of languages whose default is `stanza`.
+`sentiment` and `spellcheck` have no other backend than `llm`. If a language has no backend for a processor, the
+pipeline says so and lists what there is: Gagauz has no `pos`, for example, but `morph` and `morph_neural`
+give it parts of speech.
 
 **Which processor writes which field.** Each word field has one owner per pipeline: the last processor in
 execution order that provides it (`pos` owns UPOS/XPOS, `feats` FEATS, `lemma` LEMMA, `depparse` HEAD/DEPREL; a
@@ -94,15 +95,16 @@ language. It is downloaded once, with the models; `Pipeline(..., lexicon=False)`
 **Scripts without models.** If a language has no models for the input script (e.g. Uzbek Cyrillic, Kazakh
 Latin), the pipeline transliterates the text to the script that has them and maps the results back: word texts and
 character offsets refer to the original input, lemmas are transliterated back, and `doc._model_text` holds the
-transliterated text.
+transliterated text. Two scripts have no way back, Old Turkic runes and Ottoman in Latin letters: there the lemmas
+stay in the script of the models (Latin and Perso-Arabic).
 
 ## Key Abstractions
 
 - **Document** → Sentence → Token → Word hierarchy (maps to CoNLL-U)
 - **Processor** ABC with `PROVIDES`, `REQUIRES`, `NAME` class attributes
 - **Pipeline** orchestrator with dependency resolution and script-aware model loading
-- **ProcessorRegistry** for pluggable backends (rule, Apertium, Stanza, Glot500, NLLB)
-- **ModelRegistry** with remote catalog and local caching at `~/.turkicnlp/models/`
+- **ProcessorRegistry** for pluggable backends (rules, Apertium, Stanza, Glot500, TurkicLex, NLLB, LLM)
+- **ModelRegistry** with the model catalog and the local folder `~/.turkicnlp/models/`
 - **NLLB FLORES language map** for ISO-3 to NLLB code resolution in translation (e.g. `tuk` -> `tuk_Latn`)
 
 ## Model Storage Layout
@@ -111,7 +113,6 @@ transliterated text.
 ~/.turkicnlp/models/
 ├── kaz/
 │   ├── Cyrl/
-│   │   ├── tokenize/rule/
 │   │   └── morph/apertium/    ← GPL-3.0 (downloaded separately)
 │   │       ├── kaz.automorf.hfst
 │   │       ├── LICENSE
@@ -123,8 +124,8 @@ transliterated text.
 │   └── Latn/
 │       └── ...
 ├── multilingual/
-│   ├── multilingual_glot500.pt           ← POS/DepParse checkpoint
-│   └── multilingual_morph_glot500.pt     ← Morph analyzer checkpoint
+│   ├── multilingual_pos_depparse_glot500.pt  ← POS/DepParse checkpoint
+│   └── multilingual_morph_glot500.pt         ← Morph analyzer checkpoint
 ├── huggingface/
 │   ├── cis-lmu--glot500-base/            ← Shared Glot500 backbone
 │   │   ├── config.json
@@ -135,9 +136,8 @@ transliterated text.
 │       ├── model.safetensors (or pytorch_model.bin)
 │       ├── tokenizer.json
 │       └── ...
-└── stanza/, stanza_custom/                ← Stanza models
-
-# Stanza models (official and custom) are stored under ~/.turkicnlp/models/stanza*/
+├── stanza/                    ← official Stanza models
+└── stanza_custom/             ← Stanza models trained by turkic-nlp (aze, uzb, tuk, tat, bak)
 ```
 
 Notes:
@@ -152,7 +152,7 @@ Notes:
 TurkicNLP uses a model catalog to define download sources per language/script/processor. The catalog lives in:
 
 - `turkicnlp/resources/catalog.json` (packaged default)
-- Remote override: `ModelRegistry.CATALOG_URL` (or `TURKICNLP_CATALOG_URL`)
+- Your own file instead: environment variable `TURKICNLP_CATALOG`
 
 For each language and script, the catalog lists the available processors, their backends, the default backend and
 the download source. `turkicnlp.download()` reads it and fetches what is missing: precompiled Apertium `.hfst`
@@ -163,5 +163,18 @@ models (Glot500 backbone, NLLB). The entry `lexicon` of a language names the
 [TurkicLex](https://github.com/turkic-nlp/turkic-lex) files, one per licence layer. When a release contains several transducers (e.g. `krc@Seegmiller`, `uzb_guesser`),
 the main `<lang>.automorf.hfst` is used.
 
-### Download folder
-All models and resources are downloaded into this folder: `~/.turkicnlp`.
+## Settings
+
+All models and resources are downloaded into `~/.turkicnlp/models`. To use another folder, set the environment variable
+or pass `model_dir` to both `turkicnlp.download()` and `Pipeline`.
+
+| Environment variable | Effect |
+|---|---|
+| `TURKICNLP_MODELS_DIR` | folder for models and data instead of `~/.turkicnlp/models` |
+| `TURKICNLP_CATALOG` | a catalog file to use instead of the packaged one |
+| `TURKICNLP_LEXICON=off` | processors don't use the [lexicon](lexicon.md) |
+| `TURKICNLP_LLM_MODEL`, `TURKICNLP_LLM_BASE_URL`, `TURKICNLP_LLM_API_KEY` | defaults of the [LLM backend](llm.md) |
+
+`use_gpu=True` in `Pipeline` runs Stanza, Glot500 and NLLB on a GPU (Glot500 and NLLB also on Apple's `mps`).
+
+`nlp.license_info` gives the licence of every component of a pipeline.

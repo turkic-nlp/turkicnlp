@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from turkicnlp.models.document import Document, Sentence, Token, Word
 from turkicnlp.utils.conllu import parse_conllu
 
 
@@ -48,3 +49,13 @@ def test_parse_conllu_mwt_and_script() -> None:
     assert sent.tokens[0].id == (1, 2)
     assert [w.text for w in sent.words] == ["gid", "iyorum", "."]
     assert sent.words[-1].script == "Latn"
+
+
+def test_conllu_has_no_block_without_words():
+    words = [Word(id=1, text="Мен")]
+    sentence = Sentence(text="Мен", tokens=[Token(id=(1,), text="Мен", words=words)], words=words)
+    doc = Document(text="Мен", lang="kaz", script="Cyrl", sentences=[sentence])
+    text = doc.to_conllu()
+    assert all(any(not line.startswith("#") for line in block.split("\n")) for block in text.strip().split("\n\n"))
+    again = parse_conllu(text)
+    assert (again.lang, again.script, len(again.sentences)) == ("kaz", "Cyrl", 1)

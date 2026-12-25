@@ -1,7 +1,6 @@
 include LICENSE
 include README.md
 include pyproject.toml
-include requirements-dev.txt
 recursive-include requirements *.txt
 recursive-include turkicnlp *.py
 recursive-include turkicnlp/resources *.json

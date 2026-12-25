@@ -45,20 +45,21 @@ The lexicon helps the transducer in two places: words that it doesn't know get t
 features of their entry, and among several readings the one that dictionaries list gets a small bonus. The curated
 closed-class lists of the toolkit keep priority.
 
-On the TueCL treebanks (600 to 1,000 words per language) the lexicon changes the Apertium results as follows:
+On the TueCL treebanks (600 to 1,000 words per language) the lexicon (open layer, release 2026-12-23) changes the Apertium
+results as follows:
 
 | | UPOS without | UPOS with | Lemma without | Lemma with |
 |---|---:|---:|---:|---:|
-| Turkish | 70.7 | 73.8 | 82.9 | 85.9 |
-| Azerbaijani | 33.3 | 64.2 | 52.2 | 71.5 |
-| Kazakh | 82.4 | 81.8 | 87.6 | 87.7 |
-| Kyrgyz | 73.4 | 75.2 | 86.4 | 87.1 |
-| Uzbek | 76.9 | 78.4 | 85.0 | 87.0 |
-| Bashkir | 59.7 | 64.1 | 78.9 | 82.6 |
+| Turkish | 70.9 | 74.0 | 82.9 | 85.9 |
+| Azerbaijani | 32.5 | 60.8 | 51.5 | 67.8 |
+| Turkmen | 56.0 | 68.1 | 74.1 | 82.6 |
+| Kazakh | 82.4 | 82.5 | 87.6 | 88.0 |
+| Kyrgyz | 73.4 | 75.3 | 86.7 | 87.4 |
+| Uzbek | 77.0 | 79.3 | 85.1 | 87.1 |
+| Bashkir | 60.0 | 65.1 | 78.9 | 82.6 |
 | Uyghur | 64.5 | 68.4 | 84.8 | 86.4 |
-| Crimean Tatar | 62.2 | 64.5 | 80.2 | 80.9 |
 
-Accuracy in percent, without punctuation. Read the gains as an upper bound: TurkicLex contains the lemmas of these
+Accuracy in percent on the words of the treebank, without punctuation; case and spelling variants of a lemma count as equal. Read the gains as an upper bound: TurkicLex contains the lemmas of these
 treebanks, and the ranking of readings was set on them.
 
 Stanza and the Glot500 model build lemmas letter by letter and can produce non-words. If the predicted lemma is no
@@ -69,7 +70,7 @@ processor.
 
 ## Neural Morphological Analyzer & Lemmatizer (Glot500)
 
-The multilingual Glot500-based morph model provides UPOS tagging, UD morphological features, and lemmatization for 23 Turkic languages.
+The multilingual Glot500-based morph model provides UPOS tagging, UD morphological features, and lemmatization for 22 Turkic languages.
 
 ```python
 import turkicnlp
@@ -110,6 +111,23 @@ turkicnlp.download("kaa", processors=["tokenize", "morph_neural"])
 nlp = turkicnlp.Pipeline("kaa", processors=["tokenize", "morph_neural"])
 doc = nlp("Men mektepke bardım.")
 ```
+
+## Generate forms
+
+The Apertium transducers also work the other way round. This is not part of the pipeline yet:
+
+```python
+import turkicnlp
+from turkicnlp.processors.morphology import ApertiumMorphProcessor
+from turkicnlp.resources.registry import ModelRegistry
+
+turkicnlp.download("kaz", processors=["morph"])
+morph = ApertiumMorphProcessor("kaz")
+morph.load(ModelRegistry.get_model_path("kaz", "morph", "apertium", script="Cyrl"))
+morph.generate("кітап", ["n", "pl", "px1sg", "dat"])      # 'кітаптарыма'
+```
+
+The tags are those of [Apertium](https://wiki.apertium.org/wiki/List_of_symbols).
 
 ## Apertium FST Quality Levels
 

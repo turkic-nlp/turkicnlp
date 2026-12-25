@@ -146,27 +146,6 @@ def _build_custom_kwargs(lang: str, processors: list[str]) -> dict[str, Any]:
     return kwargs
 
 
-def download_stanza_model(lang: str) -> None:
-    """Download Stanza models for a Turkic language.
-
-    For custom-trained models (e.g. Uzbek), this is a no-op since their
-    download is handled by :func:`_download_stanza_custom_model` in the
-    downloader module.
-
-    Args:
-        lang: ISO 639-3 language code (e.g. ``tur``, ``kaz``).
-    """
-    if _is_custom_stanza(lang):
-        return
-    stanza = _require_stanza()
-    stanza_lang = _get_stanza_lang(lang)
-    stanza_dir = ModelRegistry.default_dir() / "stanza"
-    try:
-        stanza.download(stanza_lang, model_dir=str(stanza_dir))
-    except TypeError:
-        stanza.download(stanza_lang, dir=str(stanza_dir))
-
-
 # ---------------------------------------------------------------------------
 # Shared pipeline manager
 # ---------------------------------------------------------------------------
@@ -201,7 +180,6 @@ class _StanzaManager:
     _lock: ClassVar[threading.RLock] = threading.RLock()
     _full_pipelines: ClassVar[dict[tuple, Any]] = {}
     _pretok_pipelines: ClassVar[dict[tuple, Any]] = {}
-    _full_ner_pipelines: ClassVar[dict[tuple, Any]] = {}
     _pretok_ner_pipelines: ClassVar[dict[tuple, Any]] = {}
 
     @classmethod
@@ -209,7 +187,6 @@ class _StanzaManager:
         """Clear all cached pipelines (useful for testing)."""
         cls._full_pipelines.clear()
         cls._pretok_pipelines.clear()
-        cls._full_ner_pipelines.clear()
         cls._pretok_ner_pipelines.clear()
 
     @classmethod
@@ -332,49 +309,6 @@ class _StanzaManager:
         return cls._pretok_pipelines[key]
 
     @classmethod
-    def get_full_ner_pipeline(cls, lang: str, use_gpu: bool = False) -> Any:
-        with cls._lock, _keep_stanza_log_level():
-            return cls._get_full_ner_pipeline(lang, use_gpu)
-
-    @classmethod
-    def _get_full_ner_pipeline(cls, lang: str, use_gpu: bool = False) -> Any:
-        """Get or create a full Stanza pipeline for NER."""
-        if _is_custom_stanza(lang):
-            raise ValueError(
-                f"NER is not available for custom Stanza language '{lang}'. "
-                "No NER model has been trained for this language yet."
-            )
-        key = (lang, use_gpu)
-        if key not in cls._full_ner_pipelines:
-            stanza = _require_stanza()
-            stanza_lang = _get_stanza_lang(lang)
-            stanza_dir = ModelRegistry.default_dir() / "stanza"
-            try:
-                stanza.download(
-                    stanza_lang, model_dir=str(stanza_dir), logging_level="WARNING"
-                )
-            except TypeError:
-                stanza.download(stanza_lang, dir=str(stanza_dir), logging_level="WARNING")
-            logger.info("Creating Stanza NER pipeline for '%s'", stanza_lang)
-            try:
-                cls._full_ner_pipelines[key] = stanza.Pipeline(
-                    stanza_lang,
-                    processors="tokenize,ner",
-                    model_dir=str(stanza_dir),
-                    use_gpu=use_gpu,
-                    logging_level="WARNING",
-                )
-            except TypeError:
-                cls._full_ner_pipelines[key] = stanza.Pipeline(
-                    stanza_lang,
-                    processors="tokenize,ner",
-                    dir=str(stanza_dir),
-                    use_gpu=use_gpu,
-                    logging_level="WARNING",
-                )
-        return cls._full_ner_pipelines[key]
-
-    @classmethod
     def get_pretokenized_ner_pipeline(cls, lang: str, use_gpu: bool = False) -> Any:
         with cls._lock, _keep_stanza_log_level():
             return cls._get_pretokenized_ner_pipeline(lang, use_gpu)
@@ -442,17 +376,6 @@ class _StanzaManager:
         tokens = [[w.text for w in sent.words] for sent in doc.sentences]
         result = pipeline(tokens)
         doc._stanza_pretok_cache = result  # type: ignore[attr-defined]
-        return result
-
-    @classmethod
-    def run_full_ner(cls, doc: Document, use_gpu: bool = False) -> Any:
-        """Run full Stanza NER pipeline on document text, with caching."""
-        cached = getattr(doc, "_stanza_full_ner_cache", None)
-        if cached is not None:
-            return cached
-        pipeline = cls.get_full_ner_pipeline(doc.lang, use_gpu)
-        result = pipeline(doc.text)
-        doc._stanza_full_ner_cache = result  # type: ignore[attr-defined]
         return result
 
     @classmethod

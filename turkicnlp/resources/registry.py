@@ -134,7 +134,7 @@ class ModelRegistry:
         catalog_path = cls.default_dir() / "catalog.json"
         catalog_path.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(catalog_url, catalog_path)
-        with open(catalog_path) as f:
+        with open(catalog_path, encoding="utf-8") as f:
             return json.load(f)
 
     @classmethod
@@ -168,7 +168,7 @@ class ProcessorRegistry:
 
         Args:
             name: Processor name (e.g. ``tokenize``, ``pos``).
-            backend: Backend identifier (e.g. ``rule``, ``neural``, ``apertium``).
+            backend: Backend identifier (e.g. ``rule``, ``stanza``, ``apertium``).
             proc_class: The processor class.
         """
         if name not in cls._registry:
@@ -209,55 +209,15 @@ class ProcessorRegistry:
             return cls._registry[name][implemented[0]]
         return next(iter(cls._registry[name].values()))
 
-    @classmethod
-    def available_for(
-        cls, lang: str, script: Optional[str] = None
-    ) -> dict[str, list[str]]:
-        """Return which processors are available for a language/script.
-
-        Returns:
-            Dict mapping processor names to lists of available backends.
-        """
-        catalog = ModelRegistry.load_catalog()
-        if lang not in catalog:
-            raise ValueError(
-                f"Language '{lang}' not found. "
-                f"Available: {list(catalog.keys())}"
-            )
-        lang_info = catalog[lang]
-        processors_section = lang_info.get("processors", {})
-
-        if script and script in processors_section:
-            proc_data = processors_section[script]
-        elif processors_section:
-            first_key = next(iter(processors_section))
-            proc_data = processors_section[first_key]
-        else:
-            return {}
-
-        result: dict[str, list[str]] = {}
-        for proc_name, proc_info in proc_data.items():
-            if isinstance(proc_info, dict) and "backends" in proc_info:
-                backends = list(proc_info["backends"].keys())
-                result[proc_name] = backends
-        return result
-
 
 def _register_builtins() -> None:
     """Register all built-in processor implementations."""
-    from turkicnlp.processors.tokenizer import RegexTokenizer, NeuralTokenizer
+    from turkicnlp.processors.tokenizer import RegexTokenizer
     from turkicnlp.processors.tokenizer_arabic import ArabicScriptTokenizer
-    from turkicnlp.processors.morphology import (
-        ApertiumMorphProcessor,
-        NeuralMorphProcessor,
-    )
-    from turkicnlp.processors.pos_tagger import NeuralPOSTagger
-    from turkicnlp.processors.lemmatizer import DictionaryLemmatizer, NeuralLemmatizer
+    from turkicnlp.processors.morphology import ApertiumMorphProcessor
+    from turkicnlp.processors.lemmatizer import DictionaryLemmatizer
     from turkicnlp.processors.lexicon import LexiconProcessor
-    from turkicnlp.processors.dep_parser import BiaffineDepParser
     from turkicnlp.processors.mwt import MWTProcessor
-    from turkicnlp.processors.ner import NERProcessor
-    from turkicnlp.processors.sentiment import SentimentProcessor
     from turkicnlp.processors.embeddings import NLLBEmbeddingsProcessor
     from turkicnlp.processors.translate import NLLBTranslateProcessor
     from turkicnlp.processors.stanza_backend import (
@@ -270,23 +230,18 @@ def _register_builtins() -> None:
     )
     ProcessorRegistry.register("tokenize", "rule", RegexTokenizer)
     ProcessorRegistry.register("tokenize", "rule_arabic", ArabicScriptTokenizer)
-    ProcessorRegistry.register("tokenize", "neural", NeuralTokenizer)
     ProcessorRegistry.register("tokenize", "stanza", StanzaTokenizer)
-    ProcessorRegistry.register("mwt", "neural", MWTProcessor)
+    ProcessorRegistry.register("mwt", "rule", MWTProcessor)
+    ProcessorRegistry.register("mwt", "neural", MWTProcessor)           # older name
     ProcessorRegistry.register("mwt", "stanza", StanzaMWTExpander)
     ProcessorRegistry.register("morph", "apertium", ApertiumMorphProcessor)
-    ProcessorRegistry.register("morph", "neural", NeuralMorphProcessor)
-    ProcessorRegistry.register("pos", "neural", NeuralPOSTagger)
     ProcessorRegistry.register("pos", "stanza", StanzaPOSTagger)
     ProcessorRegistry.register("lemma", "dictionary", DictionaryLemmatizer)
-    ProcessorRegistry.register("lemma", "neural", NeuralLemmatizer)
     ProcessorRegistry.register("lexicon", "turkiclex", LexiconProcessor)
     ProcessorRegistry.register("lemma", "stanza", StanzaLemmatizer)
-    ProcessorRegistry.register("depparse", "neural", BiaffineDepParser)
     ProcessorRegistry.register("depparse", "stanza", StanzaDepParser)
     ProcessorRegistry.register("ner", "stanza", StanzaNERProcessor)
-    ProcessorRegistry.register("ner", "neural", NERProcessor)
-    ProcessorRegistry.register("sentiment", "neural", SentimentProcessor)
+    ProcessorRegistry.register("ner", "neural", StanzaNERProcessor)     # older name
 
     # Multilingual Glot500 backends
     from turkicnlp.processors.multilingual_backend import (

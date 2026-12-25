@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from turkicnlp.models.document import Document, Sentence, Token, Word
-from turkicnlp.processors.morphology import ApertiumMorphProcessor, NeuralMorphProcessor
+from turkicnlp.processors.morphology import ApertiumMorphProcessor
 from turkicnlp.resources.tag_mappings import load_tag_map
 from turkicnlp.scripts import Script
 from turkicnlp.scripts.transliterator import Transliterator
@@ -245,12 +245,6 @@ class TestApertiumMorphProcessor:
         assert out.feats == "Case=Nom"
 
 
-class TestNeuralMorphProcessor:
-    def test_instantiation(self) -> None:
-        proc = NeuralMorphProcessor(lang="kaz")
-        assert proc.NAME == "morph"
-
-
 def test_load_from_model_folder(tmp_path: Path) -> None:
     pytest.importorskip("pyhfst")
     data = Path(__file__).parent / "data"
@@ -290,3 +284,61 @@ def test_stress_marks_are_stripped_for_lookup() -> None:
     assert "барды" in variants
     # й must survive: only stress accents are removed in the first fallback.
     assert ApertiumMorphProcessor._strip_stress_marks("кий́") == "кий"
+
+
+class _Transducer:
+    def __init__(self, entries: dict):
+        self.entries = entries
+
+    def lookup(self, text):
+        return self.entries.get(text, ())
+
+
+def _apertium(lang: str, entries: dict, closed: dict | None = None) -> ApertiumMorphProcessor:
+    proc = ApertiumMorphProcessor(lang)
+    proc._analyzer = _Transducer(entries)
+    proc._tag_mapper = load_tag_map(lang)
+    proc._lexicon = closed or {}
+    return proc
+
+
+def _doc(lang: str, *words: str) -> Document:
+    ws = [Word(id=i, text=w) for i, w in enumerate(words, 1)]
+    return Document(text=" ".join(words), lang=lang, sentences=[Sentence(text=" ".join(words), words=ws)])
+
+
+BEN = {
+    "Ben": (("Ben<np><ant><m><nom>", 0.0),),
+    "ben": (("ben<prn><pers><p1><sg><nom>", 0.0),),
+    "geldi": (("gel<v><iv><ifi><p3><sg>", 0.0),),
+}
+
+
+def test_first_word_of_a_sentence_can_be_a_pronoun():
+    proc = _apertium("tur", BEN, {"ben": [("PRON", "PronType=Prs")]})
+    words = proc.process(_doc("tur", "Ben", "geldi")).words
+    assert (words[0].lemma, words[0].upos) == ("ben", "PRON")
+
+
+def test_capitalised_word_inside_a_sentence_stays_a_name():
+    proc = _apertium("tur", BEN, {"ben": [("PRON", "PronType=Prs")]})
+    assert proc.process(_doc("tur", "geldi", "Ben")).words[1].upos == "PROPN"
+
+
+def test_name_without_other_reading_stays_a_name():
+    proc = _apertium("tur", {"Ali": (("Ali<np><ant><m><nom>", 0.0),)})
+    assert proc.process(_doc("tur", "Ali", "geldi")).words[0].upos == "PROPN"
+
+
+@pytest.mark.parametrize("lang,word,lower", [("tur", "Irmak", "ırmak"), ("aze", "İşıq", "işıq"), ("uzb", "Ish", "ish")])
+def test_lookup_uses_the_i_of_the_language(lang, word, lower):
+    assert lower in ApertiumMorphProcessor(lang)._lookup_variants(word)
+
+
+def test_tiny_weights_do_not_outrank_context():
+    proc = _apertium(
+        "sah",
+        {"Мин": (("мин<n><nom>", -0.00039), ("мин<prn><pers><p1><sg><nom>", -0.00038))},
+        {"мин": [("PRON", "PronType=Prs")]},
+    )
+    assert proc.process(_doc("sah", "Мин", "бардым")).words[0].upos == "PRON"

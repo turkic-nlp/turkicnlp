@@ -233,7 +233,6 @@ class Lexicon:
         self._local = threading.local()
         self._cache: OrderedDict[tuple, tuple] = OrderedDict()
         self._lock = threading.Lock()
-        self._translit = None
         meta = self.info
         if int(meta.get("key_version", 0)) != KEY_VERSION:
             raise RuntimeError(

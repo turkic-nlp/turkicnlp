@@ -19,3 +19,10 @@ limited = turkicnlp.LanguageDetection(
 )
 print(limited.predict("Merhaba dünya!", k=1))
 ```
+
+`predict()` returns the `k` most likely labels and their probabilities. A label is a language code with a script, e.g.
+`__label__kaz_Cyrl`; Uzbek and Azerbaijani have the codes `uzn` and `azj`, but `uzb` and `aze` are accepted, too. By default
+only the Turkic labels compete with each other, so text in another language also gets a Turkic label: pass `languages=[...]`
+with all the languages that can occur. `lid.available_labels()` lists the labels in use.
+
+The model ([GlotLID](https://huggingface.co/cis-lmu/glotlid) v3) is downloaded on first use.

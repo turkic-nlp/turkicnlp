@@ -94,10 +94,12 @@ than on edited text.
 
 ## Command line
 
+With a copy of the [repository](https://github.com/turkic-nlp/turkicnlp) (the script is not part of the package):
+
 ```bash
-python run_asr.py asr_samples/kaz_sample.wav asr_samples/tur_sample.wav --lang kaz tur --device cpu
-python run_asr.py lecture.wav --lang tat --model omniASR_LLM_300M      # smaller model
-python run_asr.py interview.wav --lang uzb --script Cyrl --analyze      # + tokenize/POS/depparse
+python examples/transcribe_audio.py asr_samples/kaz_sample.wav asr_samples/tur_sample.wav --lang kaz tur --device cpu
+python examples/transcribe_audio.py lecture.wav --lang tat --model omniASR_LLM_300M      # smaller model
+python examples/transcribe_audio.py interview.wav --lang uzb --script Cyrl --analyze      # + tokenize/POS/depparse
 ```
 
 `asr_samples/` contains two short synthetic test recordings (Kazakh and Turkish).

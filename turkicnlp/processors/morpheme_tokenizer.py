@@ -1381,27 +1381,19 @@ class MorphemeTokenizer:
         # 2. Try loading HFST analyzer
         try:
             from turkicnlp.processors.morphology import ApertiumMorphProcessor
+            from turkicnlp.resources.downloader import ensure_model
             from turkicnlp.resources.registry import ModelRegistry
 
-            proc = ApertiumMorphProcessor(lang=self.lang)
-            base = ModelRegistry.default_dir()
-
-            # Try to find the HFST model path
-            from turkicnlp.scripts import get_script_config
-            try:
-                sc = get_script_config(self.lang)
-                apt_script = sc.apertium_script.value if sc.apertium_script else self._script
-            except (ValueError, AttributeError):
-                apt_script = self._script
-
-            model_dir = base / self.lang / apt_script / "morph" / "apertium"
-            if model_dir.exists() and list(model_dir.glob("*.automorf.hfst")):
-                proc.load(model_dir)
+            info = ModelRegistry.load_catalog().get(self.lang, {})
+            script = next((s for s, p in info.get("processors", {}).items() if "morph" in p), None)
+            if script is not None:          # 20 languages have a transducer
+                proc = ApertiumMorphProcessor(lang=self.lang)
+                proc.load(ensure_model(self.lang, "morph", "apertium", script))
                 self._hfst_analyzer = proc
                 self._hfst_available = True
                 logger.info("MorphemeTokenizer: HFST analyzer loaded for %s", self.lang)
         except Exception as e:
-            logger.debug("MorphemeTokenizer: HFST unavailable for %s: %s", self.lang, e)
+            logger.warning("MorphemeTokenizer: Apertium data unavailable for %s: %s", self.lang, e)
 
         # 3. TurkicLex lexicon (needs no extra packages)
         from turkicnlp.lexicon import find_lexicon
@@ -1421,7 +1413,7 @@ class MorphemeTokenizer:
 
         Strategy (evaluated on a 20-language breadth test set):
 
-        1. Apertium first: every reading of the transducer (up to 8) is turned
+        1. Apertium first: every reading of the transducer (up to 12) is turned
            into a segmentation (Apertium lemma = stem, tags = suffix sequence);
            the reading with the fewest unexplained segments wins, ties go to
            the transducer's own disambiguation.
@@ -1724,16 +1716,16 @@ class MorphemeTokenizer:
     def segment_text(self, text: str) -> list[SegmentationResult]:
         """Segment all words in a text string.
 
-        Tokenizes with the regex tokenizer, then segments each word.
+        Tokenizes with the rule-based tokenizer of the script, then segments each word.
         """
         if not self._loaded:
             raise RuntimeError("Call .load() before .segment_text()")
 
         from turkicnlp.processors.tokenizer import RegexTokenizer
-        from turkicnlp.models.document import Document as Doc
+        from turkicnlp.processors.tokenizer_arabic import ArabicScriptTokenizer
 
-        doc = Doc(text=text, lang=self.lang)
-        tokenizer = RegexTokenizer(lang=self.lang)
+        doc = Document(text=text, lang=self.lang)
+        tokenizer = (ArabicScriptTokenizer if self._script == "Arab" else RegexTokenizer)(lang=self.lang)
         tokenizer.load("")
         doc = tokenizer.process(doc)
 

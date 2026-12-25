@@ -93,6 +93,8 @@ class LLMProcessor(Processor):
 
     PROMPT = ""
     JSON_SCHEMA: Optional[dict] = None
+    LICENSE = "depends on the LLM"
+    LICENSE_NOTE = "The terms of the LLM or of its provider apply to the output"
 
     def load(self, model_path: str = "") -> None:
         self.client = LLMClient.from_options(self.config)
@@ -238,18 +240,12 @@ class ApertiumLLMMorphProcessor(ApertiumMorphProcessor):
         self.n_examples = int(self.config.get("n_examples", 3))
         self.max_options = int(self.config.get("max_options", 8))
         self.on_error = self.config.get("on_error", "warn")
-        self._llm_calls = self._llm_failures = 0
 
     def _apertium_path(self) -> str:
-        from turkicnlp.resources.downloader import download
-        from turkicnlp.resources.registry import ModelRegistry
+        from turkicnlp.resources.downloader import ensure_model
 
         script = str(self.script or self._apertium_script or get_primary_script(self.lang))
-        try:
-            return str(ModelRegistry.get_model_path(self.lang, "morph", "apertium", script=script))
-        except FileNotFoundError:
-            download(self.lang, processors=["morph"], script=script)
-            return str(ModelRegistry.get_model_path(self.lang, "morph", "apertium", script=script))
+        return str(ensure_model(self.lang, "morph", "apertium", script))
 
     def _user_lemma(self, lemma: str) -> str:
         """A transducer lemma in the document's script."""
@@ -273,14 +269,14 @@ class ApertiumLLMMorphProcessor(ApertiumMorphProcessor):
 
     def _sentence_readings(self, sentence) -> list[Optional[list[dict]]]:
         out: list[Optional[list[dict]]] = []
-        for word in sentence.words:
+        for i, word in enumerate(sentence.words):
             if word.upos == "PUNCT" or self._is_punctuation_token(word.text):
                 out.append(None)
                 continue
             surface = word.text
             if self._needs_translit and self._to_fst_translit:
                 surface = self._to_fst_translit.transliterate(surface)
-            out.append(self._analyze_with_fallback(surface))
+            out.append(self._word_readings(surface, sentence.words, i))
         return out
 
     def _ambiguous(self, readings_by_word, resolved=None) -> dict[int, list[tuple[dict, str]]]:
@@ -349,12 +345,10 @@ class ApertiumLLMMorphProcessor(ApertiumMorphProcessor):
         out: list[Optional[list[Optional[dict]]]] = [None] * len(items)
         if not jobs:
             return out
-        self._llm_calls += len(jobs)
         results = self.client.map_json([j[1] for j in jobs], json_schema=self.JSON_SCHEMA,
                                        validate=[j[2] for j in jobs])
         failures = [r for r in results if isinstance(r, LLMError)]
         if failures:
-            self._llm_failures += len(failures)
             if self.on_error == "raise":
                 raise failures[0]
             logger.warning("morph/apertium_llm: %d of %d LLM answers unusable, heuristic disambiguation "

@@ -41,6 +41,10 @@ class Processor(ABC):
     #: ``False`` for placeholder classes that are registered but not implemented
     #: yet. The pipeline never selects them on its own.
     IMPLEMENTED: bool = True
+    #: Licence of the model or data behind the processor, shown by ``Pipeline.license_info``.
+    LICENSE: str = "Apache-2.0"
+    #: One sentence about the licence, if there is something to say.
+    LICENSE_NOTE: str = ""
 
     def __init__(
         self,
@@ -86,7 +90,7 @@ class Processor(ABC):
         ...
 
     def process_batch(self, docs: list[Document]) -> list[Document]:
-        """Annotate several documents; backends that batch model calls override this."""
+        """Annotate several documents. Backends that can batch model calls may override this."""
         return [self.process(doc) for doc in docs]
 
     def check_requirements(self, doc: Document) -> None:

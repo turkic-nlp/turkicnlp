@@ -41,18 +41,23 @@ class MWTProcessor(Processor):
             doc._processor_log.append("mwt:rules")
             return doc
 
-        expanded_tokens: list[Token] = []
-        expanded_words: list[Word] = []
-        word_id = 1
-
         for sent in doc.sentences:
-            expanded_tokens = []
-            expanded_words = []
+            expanded_tokens: list[Token] = []
+            expanded_words: list[Word] = []
             word_id = 1
 
             for token in sent.tokens:
                 surface = token.text
-                if surface in self._rules:
+                if len(token.words) > 1:
+                    # Expanded before (e.g. by the Stanza tokenizer): only renumber.
+                    first = word_id
+                    for word in token.words:
+                        word.id = word_id
+                        expanded_words.append(word)
+                        word_id += 1
+                    token.id = (first, word_id - 1)
+                    expanded_tokens.append(token)
+                elif surface in self._rules:
                     pieces = self._rules[surface]
                     start_id = word_id
                     words = []
@@ -99,7 +104,7 @@ class MWTProcessor(Processor):
         for path in [default_path, extracted_path]:
             if not path.exists():
                 continue
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8"))
             for entry in data.get("rules", []):
                 surface = entry.get("surface")
                 pieces = entry.get("split") or entry.get("pieces")

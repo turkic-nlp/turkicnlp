@@ -27,7 +27,7 @@ class ArabicScriptTokenizer(Processor):
     - No uppercase/lowercase distinction
     - Arabic punctuation (``،`` ``؛`` ``؟`` ``۔``)
     - Kashida (tatweel, U+0640) and bidi control marks are stripped from the
-      token *form*; ``start_char``/``end_char`` always index the original text
+      token *form*, and alef with hamza or madda (``أ إ آ``) becomes plain alef; ``start_char``/``end_char`` always index the original text
     - Decimals (``3.14``, ``٣٫١٤``, ``3,5``) stay one token
     """
 
@@ -36,8 +36,6 @@ class ArabicScriptTokenizer(Processor):
     REQUIRES = []
     SUPPORTED_SCRIPTS = [Script.PERSO_ARABIC]
 
-    ZWNJ = "‌"
-    KASHIDA = "ـ"
     # Invisible characters removed from token forms (offsets unaffected).
     STRIP_CHARS = "ـ‎‏؜‪‫‬‭‮⁦⁧⁨⁩"
     PUNCT_CHARS = "،؛؟!.,;:\\(\\)\\[\\]\\{\\}«»“”‘’'\"۔…؍٭"
@@ -51,18 +49,8 @@ class ArabicScriptTokenizer(Processor):
         rf"|[{PUNCT_CHARS}]"  # single punctuation mark
     )
 
-    def __init__(
-        self,
-        lang: str,
-        script: Optional[Script] = None,
-        config: Optional[dict] = None,
-    ) -> None:
-        super().__init__(lang, script, config)
-        self._normalize_map: dict[str, str] = {}
-
     def load(self, model_path: Optional[str] = None) -> None:
-        """Load language-specific normalization rules."""
-        self._normalize_map = self._load_normalization(self.lang)
+        """Nothing to load: the rules are built in."""
         self._loaded = True
 
     def tokenize(self, text: str) -> list[_Tok]:
@@ -88,16 +76,4 @@ class ArabicScriptTokenizer(Processor):
         """Normalize Arabic script text (kashida removal, alef variants, etc.)."""
         for ch in self.STRIP_CHARS:
             text = text.replace(ch, "")
-        text = re.sub(r"[أإآٱ]", "ا", text)
-        for old, new in self._normalize_map.items():
-            text = text.replace(old, new)
-        return text
-
-    @staticmethod
-    def _load_normalization(lang: str) -> dict[str, str]:
-        """Load language-specific Arabic character normalization rules."""
-        if lang == "uig":
-            return {}
-        elif lang == "ota":
-            return {}
-        return {}
+        return re.sub(r"[أإآٱ]", "ا", text)

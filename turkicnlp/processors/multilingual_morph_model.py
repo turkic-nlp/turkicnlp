@@ -57,7 +57,7 @@ from turkicnlp.processors.multilingual_model import (  # noqa: E402
 # The morph model was trained on 10 base UD languages plus 10 additional
 # languages from UniMorph/Wiktionary data. The additional languages share
 # language embeddings with their closest trained relative (proxy).
-# Karakalpak is supported via zero-shot transfer through Uzbek proxy.
+# Karakalpak, Karachay-Balkar and Nogai are zero-shot.
 # ---------------------------------------------------------------------------
 
 # Base 10 languages (direct training with UD treebanks)
@@ -123,8 +123,8 @@ SUPPORTED_LANGS = set(ISO3_TO_SHORT.keys())
 def resolve_morph_lang(iso3: str) -> tuple[str, str]:
     """Resolve ISO 639-3 code to (short_code, script) for the morph model.
 
-    The morph model supports 23 languages: 10 base + 12 trained with proxy
-    embeddings + Karakalpak via zero-shot Uzbek proxy.
+    The morph model supports 23 varieties: 10 base languages, 10 trained with
+    proxy embeddings, and 3 zero-shot (Karakalpak, Karachay-Balkar, Nogai).
 
     Returns:
         (short_code, script) tuple for model routing.

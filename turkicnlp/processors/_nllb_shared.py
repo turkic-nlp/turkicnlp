@@ -6,11 +6,32 @@ Both processors use the same seq2seq checkpoint; loading it once per
 
 from __future__ import annotations
 
+import json
 import threading
-from typing import Any
+from pathlib import Path
+from typing import Any, Optional
 
 _LOCK = threading.Lock()
 _MODELS: dict[tuple[str, str], Any] = {}
+
+
+def resolve_local_model_dir(model_name: str, model_path: Path) -> Optional[Path]:
+    """Folder with the downloaded model, or ``None``."""
+    from turkicnlp.resources.registry import ModelRegistry
+
+    shared = ModelRegistry.default_dir() / "huggingface" / str(model_name).replace("/", "--")
+    if (shared / "config.json").exists():
+        return shared
+
+    # Folders of early versions, one per language.
+    metadata_path = model_path / "metadata.json"
+    if metadata_path.exists():
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        for key in ("shared_model_dir", "local_model_dir"):
+            if metadata.get(key) and Path(metadata[key]).exists():
+                return Path(metadata[key])
+    model_subdir = model_path / "model"
+    return model_subdir if model_subdir.exists() else None
 
 
 def select_device(use_gpu: bool) -> str:

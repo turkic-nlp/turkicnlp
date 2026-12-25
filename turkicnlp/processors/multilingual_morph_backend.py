@@ -1,15 +1,17 @@
 """
 Multilingual Glot500-based morphological analyzer and lemmatizer backend.
 
-Uses a TurkicMorphAnalyzer model (trained on 10 Turkic languages with
-shared BiLSTM over a frozen Glot500 backbone) for joint:
+Uses a TurkicMorphAnalyzer model (shared BiLSTM over a frozen Glot500
+backbone) for joint:
   - UPOS tagging
   - UD morphological feature prediction (multi-label)
   - Lemmatization via edit-script classification
 
 Supports:
-  - All 10 trained languages (tur, aze, uzb, tuk, kaz, kir, bak, tat, uig, ota)
-  - Zero-shot inference on unseen languages (kaa, kum, sah, krc, nog) via proxy embeddings
+  - 10 languages trained on UD treebanks (tur, aze, uzb, tuk, kaz, kir, bak, tat, uig, ota)
+  - 10 varieties trained on UniMorph/Wiktionary data (crh, kjh, sah, tyv, chv, gag, kum, klj and
+    Southern and Northern Altai, both ``alt`` in TurkicNLP)
+  - Zero-shot inference on unseen languages (kaa, krc, nog) via proxy embeddings
 
 The checkpoint and Glot500 backbone are downloaded once and shared
 across all languages.
@@ -17,7 +19,6 @@ across all languages.
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import threading
 from pathlib import Path
@@ -25,7 +26,9 @@ from typing import TYPE_CHECKING, Any, ClassVar, Optional
 
 from turkicnlp.models.document import Document
 from turkicnlp.processors.base import Processor
+from turkicnlp.processors.multilingual_backend import _ensure_backbone, _resolve_device
 from turkicnlp.processors.lexicon import in_model_spelling, lexicon_of, refine_lemma
+from turkicnlp.resources.downloader import _fetch, _progress_hook, _sha256
 from turkicnlp.resources.registry import ModelRegistry
 
 if TYPE_CHECKING:           # torch takes seconds to import: only when a model is used
@@ -44,7 +47,6 @@ MORPH_CHECKPOINT_SHA256 = (
     "d33e9cfca6263c6d99be18847c8214a42127babdf0c0d7f8098630444f1ba8fe"
 )
 MORPH_CHECKPOINT_FILENAME = "multilingual_morph_glot500.pt"
-BACKBONE_HF_NAME = "cis-lmu/glot500-base"
 
 # Morph feature threshold for sigmoid activation
 FEAT_THRESHOLD = 0.5
@@ -53,22 +55,6 @@ FEAT_THRESHOLD = 0.5
 # ---------------------------------------------------------------------------
 # Download helpers (reuse backbone from parser if already downloaded)
 # ---------------------------------------------------------------------------
-
-
-def _sha256(path: Path) -> str:
-    """Compute SHA-256 hex digest of a file."""
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(8192), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _progress_hook(count: int, block_size: int, total_size: int) -> None:
-    percent = int(count * block_size * 100 / total_size) if total_size > 0 else 0
-    print(f"\r  {min(percent, 100)}%", end="", flush=True)
-    if percent >= 100:
-        print()
 
 
 def _ensure_morph_checkpoint(base_dir: Path) -> Path:
@@ -86,8 +72,6 @@ def _ensure_morph_checkpoint(base_dir: Path) -> Path:
         dest_file.unlink()
     dest_dir.mkdir(parents=True, exist_ok=True)
     print("  ↓ Downloading multilingual Glot500 morph analyzer checkpoint...")
-    from turkicnlp.resources.downloader import _fetch
-
     _fetch(MORPH_CHECKPOINT_URL, dest_file, reporthook=_progress_hook)
     actual_sha = _sha256(dest_file)
     if actual_sha != MORPH_CHECKPOINT_SHA256:
@@ -97,27 +81,6 @@ def _ensure_morph_checkpoint(base_dir: Path) -> Path:
             f"expected {MORPH_CHECKPOINT_SHA256}, got {actual_sha}"
         )
     return dest_file
-
-
-def _ensure_backbone(base_dir: Path) -> Path:
-    """Download the Glot500 backbone if needed (shared with the parser)."""
-    from turkicnlp.processors.multilingual_backend import (
-        _ensure_backbone as _shared_ensure_backbone,
-    )
-
-    return _shared_ensure_backbone(base_dir)
-
-
-def _resolve_device(use_gpu: bool) -> torch.device:
-    """Resolve device: GPU if requested and available, else CPU."""
-    import torch
-
-    if use_gpu:
-        if torch.cuda.is_available():
-            return torch.device("cuda")
-        if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
-            return torch.device("mps")
-    return torch.device("cpu")
 
 
 # ---------------------------------------------------------------------------
@@ -339,8 +302,8 @@ class MultilingualMorphAnalyzer(Processor):
     """Neural morphological analyzer using the multilingual Glot500 model.
 
     Provides UPOS, morphological features, and lemmas in a single forward pass.
-    Supports 10 trained Turkic languages and zero-shot inference on
-    Karakalpak, Kumyk, Sakha, Karachay-Balkar, and Nogai via proxy language embeddings.
+    Supports 19 trained languages of the toolkit and zero-shot inference on
+    Karakalpak, Karachay-Balkar, and Nogai via proxy language embeddings.
     """
 
     NAME = "morph_neural"

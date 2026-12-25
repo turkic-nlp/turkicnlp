@@ -25,6 +25,39 @@ print(doc.to_conllu())
 
 `turkicnlp.Pipeline("kaz")` without `processors=` loads the default set for the language: the tokenizer and the
 morphology, POS, lemma, feature, parsing and NER processors listed in the catalog (Apertium morphology is preferred
-over the neural analyzer when both exist). Processors that download large models or need an extra environment —
-`translate`, `embeddings`, `sp_tokenize`, `asr` — are loaded only when you name them. See
+over the neural analyzer when both exist). Processors that download large models —
+`translate`, `embeddings`, `sp_tokenize`, `asr` — and `lexicon`, `sentiment` and `spellcheck` are loaded only when you
+name them. See
 [Processors and backends](architecture.md#processors-and-backends) for all names.
+
+## What a document contains
+
+```python
+word = doc.words[1]
+word.text, word.lemma, word.upos, word.feats       # morphology
+word.head, word.deprel                             # dependency tree, head 0 is the root
+word.start_char, word.end_char                     # position in the input text
+doc.entities                                       # names, with .text and .type
+doc.to_dict(full=True)                             # everything but embeddings, e.g. for JSON
+```
+
+## Files and several texts
+
+```python
+docs = nlp.batch(["Бірінші мәтін.", "Екінші мәтін."])         # a list of documents
+nlp.process_file("input.txt", "output.conllu")                # output_format="json" for JSON
+
+from turkicnlp.utils.conllu import read_conllu, write_conllu
+
+documents = read_conllu("treebank.conllu")
+write_conllu(doc, "output.conllu")
+```
+
+`batch` is a convenience: the texts are processed one after another.
+
+## What is available
+
+```python
+turkicnlp.list_languages()            # all languages with scripts and processors
+turkicnlp.list_processors("kaz")      # processors and backends of one language
+```

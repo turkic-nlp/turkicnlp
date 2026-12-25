@@ -1,8 +1,5 @@
 """
-Tokenizers for Latin and Cyrillic script Turkic languages.
-
-Provides :class:`RegexTokenizer` (rule-based, handles ~80% of cases)
-and :class:`NeuralTokenizer` (BiLSTM character-level, for edge cases).
+Rule-based tokenizer for Latin and Cyrillic script Turkic languages.
 
 Character offsets (``start_char`` / ``end_char``) always index the
 original ``doc.text``: tokens are located in the original string, so any
@@ -413,24 +410,3 @@ class RegexTokenizer(Processor):
         build_sentences(doc, split_sentences(toks, case_sensitive=True))
         doc._processor_log.append("tokenize:regex")
         return doc
-
-
-class NeuralTokenizer(Processor):
-    """Neural tokenizer based on a character-level BiLSTM.
-
-    For languages where rule-based splitting is insufficient.
-    Architecture follows Stanza's tokenizer.
-    """
-
-    IMPLEMENTED = False  # placeholder, see ROADMAP.md
-    NAME = "tokenize"
-    PROVIDES = ["tokenize"]
-    REQUIRES = []
-
-    def load(self, model_path: str) -> None:
-        """Load trained character-level BiLSTM tokenizer model."""
-        raise NotImplementedError("NeuralTokenizer.load not yet implemented.")
-
-    def process(self, doc: Document) -> Document:
-        """Neural sentence splitting and tokenization."""
-        raise NotImplementedError("NeuralTokenizer.process not yet implemented.")

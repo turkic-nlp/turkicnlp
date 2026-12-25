@@ -3179,15 +3179,6 @@
           },
           "default": "rule"
         },
-        "mwt": {
-          "backends": {
-            "neural": {
-              "type": "builtin",
-              "license": "Apache-2.0"
-            }
-          },
-          "default": "neural"
-        },
         "lemma": {
           "default": "dictionary",
           "backends": {
@@ -3206,15 +3197,6 @@
             }
           },
           "default": "rule"
-        },
-        "mwt": {
-          "backends": {
-            "neural": {
-              "type": "builtin",
-              "license": "Apache-2.0"
-            }
-          },
-          "default": "neural"
         },
         "lemma": {
           "default": "dictionary",
