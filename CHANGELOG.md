@@ -6,6 +6,15 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 
 ### Fixed
 
+- **Nogai, Kumyk and Karachay-Balkar in the Common Turkic Alphabet.** Their digraphs were read letter by letter and *ё* and *ю*
+  always became *yo* and *yu*: Nogai *коьрди* gave *kordi*, Kumyk *гёрдю* *gyordyu*. They now give *kördi* and *gördü*. New:
+  *аь оь уь* → *ä ö ü*, *гъ* → *ğ*, *гь* → *h* (Kumyk), *къ* → *q*, *нъ* and *нг* → *ñ*, *дж* → *c*, *ў* → *w* (Karachay-Balkar).
+  *ё* and *ю* are *ö* and *ü* after consonants, in Karachay-Balkar also at the beginning of a word (*юч* → *üç*); elsewhere
+  they are *yö/yo* and *yü/yu*, depending on the vowels of the word.
+- **Crimean Tatar Cyrillic in the Common Turkic Alphabet:** *ё* stayed Cyrillic and *ю* after a consonant became *yu*;
+  *кёрди* now gives *kördi*.
+- **Uyghur Latin text with *ë* is converted.** The letter of the 2008 standard (*këyin*) was left as it was in Arabic, Cyrillic and
+  Common Turkic output; only *é* was known. In the test set of UD_Uyghur-UDT this affected 12 % of the words.
 - **The conditional keeps its mood.** Apertium's `gna_cond`, `gna_cnd` and `prc_cond` (kaz *келсе*, uzb *kelsa*) were mapped
   to `VerbForm=Conv` only. They are now `Mood=Cnd|VerbForm=Conv`, as in the Kazakh, Uyghur and Uzbek treebanks; Sakha
   `ger_cond` is `Mood=Cnd|VerbForm=Vnoun`.

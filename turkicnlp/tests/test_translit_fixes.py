@@ -253,6 +253,13 @@ class TestAzerbaijani:
 
 
 class TestUyghur:
+    @pytest.mark.parametrize("word", ["këyin", "kéyin", "Këyin"])
+    def test_latin_e_with_diaeresis(self, word) -> None:
+        """ë is the letter of the 2008 standard and of UD_Uyghur-UDT; it used to stay as it was."""
+        assert tr("uig", L, A, word) == "كېيىن"
+        assert tr("uig", L, C, word).lower() == "кейин"
+        assert tr("uig", L, T, word).lower() == "kéyin"
+
     def test_cyrl_input_case(self) -> None:
         assert tr("uig", C, L, "Уйғур") == "Uyghur"
         assert tr("uig", C, L, "УЙҒУР") == "UYGHUR"
@@ -332,3 +339,27 @@ class TestCTSOutputAlphabet:
         assert tr("azb", A, T, "آی") == "ay"
         assert tr("azb", A, T, "ائو") == "ev"
         assert tr("azb", A, T, "نه؟") == "nä?"
+
+
+# ---------------------------------------------------------------------------
+# Digraphs, ё and ю in the Common Turkic Alphabet
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("lang", "cyrl", "cts"), [
+    # Nogai: аь оь уь нъ
+    ("nog", "коьрди", "kördi"), ("nog", "куьтеди", "kütedi"), ("nog", "аьзир", "äzir"),
+    ("nog", "Менинъ уьйим", "Meniñ üyim"), ("nog", "Уьш", "Üş"), ("nog", "ОЬЗЕН", "ÖZEN"),
+    # Kumyk: digraphs; ё ю after consonants, at the beginning, after vowels
+    ("kum", "гёрдю", "gördü"), ("kum", "ГЁРДЮ", "GÖRDÜ"), ("kum", "тюнегюн", "tünegün"),
+    ("kum", "чыкъды", "çıqdı"), ("kum", "школгъа", "şkolğa"), ("kum", "гьали", "hali"),
+    ("kum", "танга", "taña"), ("kum", "Уьч", "Üç"), ("kum", "уьюм", "üyüm"),
+    ("kum", "юрек", "yürek"), ("kum", "ёл", "yol"), ("kum", "ёкъ", "yoq"), ("kum", "къоюн", "qoyun"),
+    # Karachay-Balkar: ё ю are plain vowels at the beginning, too
+    ("krc", "кёрдю", "kördü"), ("krc", "юйюм", "üyüm"), ("krc", "Юч", "Üç"), ("krc", "ёзен", "özen"),
+    ("krc", "джол", "col"), ("krc", "къоюн", "qoyun"), ("krc", "минъ", "miñ"), ("krc", "минг", "miñ"),
+    # Crimean Tatar
+    ("crh", "кёрди", "kördi"), ("crh", "тюн", "tün"),
+])
+def test_digraphs_and_yo_yu_to_cts(lang: str, cyrl: str, cts: str) -> None:
+    assert tr(lang, C, T, cyrl) == cts

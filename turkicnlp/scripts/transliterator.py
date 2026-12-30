@@ -47,6 +47,8 @@ class Transliterator:
         "\ue00a": "ye", "\ue00b": "Ye",  # Tatar е -> ye
         "\ue00c": "ö", "\ue00d": "Ö",    # Crimean Tatar ё after a consonant
         "\ue00e": "ü", "\ue00f": "Ü",    # Crimean Tatar ю after a consonant
+        "\ue02e": "yö", "\ue02f": "Yö",  # Kumyk, Karachay-Balkar ё in front words
+        "\ue030": "yü", "\ue031": "Yü",  # Kumyk, Karachay-Balkar ю in front words
         "\ue010": "ýe", "\ue011": "Ýe",  # Turkmen е -> ýe
         "\ue012": "тс", "\ue013": "Тс", "\ue015": "ТС",  # Uzbek ts outside loans
         "\ue016": "ье", "\ue017": "Ье", "\ue019": "ЬЕ",  # Uzbek ye after consonants
@@ -128,7 +130,7 @@ class Transliterator:
         return "".join(out)
 
     def _crh_cyrl_pre(self, text: str) -> str:
-        """Crimean Tatar Cyrillic -> Latin: ё/ю after a consonant -> ö/ü."""
+        """Crimean Tatar Cyrillic -> Latin/CTS: ё/ю after a consonant -> ö/ü."""
         out: list[str] = []
         for i, ch in enumerate(text):
             prev = text[i - 1] if i > 0 else ""
@@ -139,6 +141,56 @@ class Transliterator:
             else:
                 out.append(ch)
         return "".join(out)
+
+    _FRONT = re.compile(r"[еэиүөә]|[аоу]ь", re.IGNORECASE)
+
+    def _kum_krc_cyrl_pre(self, text: str) -> str:
+        """Kumyk and Karachay-Balkar Cyrillic -> CTS: value of ``ё`` and ``ю``.
+
+        After a consonant they are ö and ü (kum *гёрдю* -> *gördü*). At the
+        beginning of a word they are ö and ü in Karachay-Balkar (*юч* -> *üç*),
+        but yö/yo and yü/yu in Kumyk, which writes *уьч*. After a vowel they
+        are yö/yo and yü/yu. The front variant is chosen by the preceding
+        vowel; at the beginning of a Kumyk word by the other vowels and by a
+        plain г or к, which occur in front words only (*юрек* -> *yürek*,
+        *ёкъ* -> *yoq*).
+        """
+        def word(m: re.Match[str]) -> str:
+            w = m.group()
+            out: list[str] = []
+            front = False                            # of the last vowel
+            for i, ch in enumerate(w):
+                low, prev = ch.lower(), w[i - 1].lower() if i else ""
+                nxt = w[i + 1].lower() if i + 1 < len(w) else ""
+                if low not in "ёю":
+                    if low in self._CYR_VOWELS:
+                        front = low in "еэиөүә" or (low in "аоу" and nxt == "ь")
+                    out.append(ch)
+                    continue
+                vowel_before = prev in self._CYR_VOWELS or (
+                    prev in ("ь", "ъ") and i > 1 and w[i - 2].lower() in self._CYR_VOWELS)
+                if i and not vowel_before:
+                    plain, front = True, True
+                elif i:
+                    plain = False
+                elif self.lang == "krc":
+                    plain, front = True, True
+                else:
+                    plain = False
+                    rest = w[1:].lower()
+                    front = bool(self._FRONT.search(rest) or re.search(r"[гк](?![ъь])", rest)
+                                 or re.search(r"[^аеёиоуыэюяъь][ёю]", rest))
+                if plain:
+                    code = 0xE00C if low == "ё" else 0xE00E
+                elif front:
+                    code = 0xE02E if low == "ё" else 0xE030
+                else:
+                    out.append(ch)                   # yo, yu
+                    continue
+                out.append(chr(code + (ch != low)))
+            return "".join(out)
+
+        return re.sub(r"[^\W\d_]+", word, text)
 
     def transliterate(self, text: str) -> str:
         """Convert *text* from *source* script to *target* script.
@@ -181,8 +233,10 @@ class Transliterator:
             text = self._kaz_latn_pre(text)
         elif key == ("crh", L, C):
             text = self._crh_latn_pre(text)
-        elif key == ("crh", C, L):
+        elif key in {("crh", C, L), ("crh", C, T)}:
             text = self._crh_cyrl_pre(text)
+        elif key in {("kum", C, T), ("krc", C, T)}:
+            text = self._kum_krc_cyrl_pre(text)
         out = self._transliterate_core(text)
         if any(ch in self._PUA_OUT for ch in out):
             out = "".join(self._PUA_OUT.get(ch, ch) for ch in out)
@@ -682,9 +736,10 @@ class Transliterator:
 
     @staticmethod
     def _uig_uls_to_cts(text: str) -> str:
-        """ULS (Latin) → CTS chain."""
+        """ULS (Latin) → CTS chain. ې is written ë (standard of 2008) or é; both become é."""
         return (
-            text.replace("j", "c")
+            text.replace("ë", "é")
+            .replace("j", "c")
             .replace("ng", "ñ")
             .replace("n'g", "ng")
             .replace("'ng", "ñ")
@@ -1611,7 +1666,7 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
         "у": "u", "У": "U", "ф": "f", "Ф": "F", "х": "h", "Х": "H",
         "э": "e", "Э": "E", "ы": "ı", "Ы": "I", "ъ": "", "ь": "",
         "ö": "ö", "Ö": "Ö", "ü": "ü", "Ü": "Ü",
-        "ю": "yu", "Ю": "Yu", "я": "ya", "Я": "Ya",
+        "ё": "yo", "Ё": "Yo", "ю": "yu", "Ю": "Yu", "я": "ya", "Я": "Ya",
     },
 
     # Chuvash Cyrillic → CTS
@@ -1717,6 +1772,10 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
 
     # Nogai Cyrillic → CTS
     "nog_Cyrl_to_CTS": {
+        # Digraphs of the alphabet
+        "аь": "ä", "Аь": "Ä", "оь": "ö", "Оь": "Ö", "уь": "ü", "Уь": "Ü",
+        "нъ": "ñ", "Нъ": "Ñ",
+        "гъ": "ğ", "Гъ": "Ğ", "къ": "q", "Къ": "Q",   # spelling of 1938-1944
         "щ": "şç", "Щ": "Şç",
         "ш": "ş", "Ш": "Ş", "ч": "ç", "Ч": "Ç",
         "ж": "c", "Ж": "C", "ц": "ts", "Ц": "Ts",
@@ -1735,6 +1794,10 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
 
     # Kumyk Cyrillic → CTS
     "kum_Cyrl_to_CTS": {
+        # Digraphs of the alphabet
+        "аь": "ä", "Аь": "Ä", "оь": "ö", "Оь": "Ö", "уь": "ü", "Уь": "Ü",
+        "гъ": "ğ", "Гъ": "Ğ", "гь": "h", "Гь": "H", "къ": "q", "Къ": "Q",
+        "нг": "ñ", "Нг": "Ñ",
         "щ": "şç", "Щ": "Şç",
         "ш": "ş", "Ш": "Ş", "ч": "ç", "Ч": "Ç",
         "ж": "c", "Ж": "C", "ц": "ts", "Ц": "Ts",
@@ -1753,6 +1816,10 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
 
     # Karachay-Balkar Cyrillic → CTS
     "krc_Cyrl_to_CTS": {
+        # Digraphs of the alphabet; ң is written нг, in Karachay also нъ
+        "гъ": "ğ", "Гъ": "Ğ", "къ": "q", "Къ": "Q",
+        "нг": "ñ", "Нг": "Ñ", "нъ": "ñ", "Нъ": "Ñ",
+        "дж": "c", "Дж": "C", "ў": "w", "Ў": "W",
         "щ": "şç", "Щ": "Şç",
         "ш": "ş", "Ш": "Ş", "ч": "ç", "Ч": "Ç",
         "ж": "c", "Ж": "C", "ц": "ts", "Ц": "Ts",

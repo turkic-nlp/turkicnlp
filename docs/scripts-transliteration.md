@@ -134,7 +134,7 @@ print(t.transliterate("\U00010C45\U00010C07\U00010C3C\U00010C1A"))  # 𐱅𐰇�
 
 ## Transliteration Support
 
-Script conversion is available for all multi-script languages, in both directions except for Ottoman and Old Turkic. The transliterator uses a greedy longest-match algorithm with per-language mapping tables.
+Script conversion is available for all multi-script languages, in both directions except for Ottoman and Old Turkic. The transliterator uses a greedy longest-match algorithm with per-language mapping tables and rules for letters whose value depends on their position. In Kumyk, *ю* and *ё* at the beginning of a word are read *yü*/*yu* and *yö*/*yo* by the other vowels of the word; a word that gives no clue, such as *юз* 'hundred', becomes *yuz* instead of *yüz*.
 
 | Language | Direction | Scripts | Standard |
 |---|---|---|---|
