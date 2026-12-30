@@ -49,6 +49,7 @@ class Transliterator:
         "\ue00e": "ü", "\ue00f": "Ü",    # Crimean Tatar ю after a consonant
         "\ue02e": "yö", "\ue02f": "Yö",  # Kumyk, Karachay-Balkar ё in front words
         "\ue030": "yü", "\ue031": "Yü",  # Kumyk, Karachay-Balkar ю in front words
+        "\ue032": "g", "\ue033": "G",    # g of n + g (Uzbek, Kumyk), not of ñ
         "\ue010": "ýe", "\ue011": "Ýe",  # Turkmen е -> ýe
         "\ue012": "тс", "\ue013": "Тс", "\ue015": "ТС",  # Uzbek ts outside loans
         "\ue016": "ье", "\ue017": "Ье", "\ue019": "ЬЕ",  # Uzbek ye after consonants
@@ -144,6 +145,13 @@ class Transliterator:
 
     _FRONT = re.compile(r"[еэиүөә]|[аоу]ь", re.IGNORECASE)
 
+    # Kumyk нг is ñ, but n + g in the participle -ген and in гюнге, гюнги, эртенги,
+    # тёбенге (placeholders: ё and ю after a consonant). With back vowels the
+    # endings have гъ, see the table.
+    _KUM_N_G = re.compile(
+        r"(?<=н)(?<!\bген)(?<!\bен)г(?=ен)|(?<=[гт][\ue00e\ue00f]н)г(?=[еи])"
+        r"|(?<=\bэртен)г(?=[еи])|(?<=т[\ue00c\ue00d]бен)г(?=е)", re.IGNORECASE)
+
     def _kum_krc_cyrl_pre(self, text: str) -> str:
         """Kumyk and Karachay-Balkar Cyrillic -> CTS: value of ``ё`` and ``ю``.
 
@@ -199,6 +207,8 @@ class Transliterator:
         on the forward mapping table.
         """
         key = (self.lang, self.source, self.target)
+        if self.source == Script.CYRILLIC:
+            text = own_ng_letter(text, self.lang)
         L, C, T = Script.LATIN, Script.CYRILLIC, Script.COMMON_TURKIC
         if self.lang == "uzb" and self.source == L:
             from turkicnlp.scripts.uzbek import normalize
@@ -210,7 +220,10 @@ class Transliterator:
                 text = self._uzb_latn_pre(text)
             text = self._latn_e_pre(text, ye=True)
         elif key == ("uzb", L, T):
+            from turkicnlp.scripts.uzbek import mark_n_plus_g
+
             text = self._normalize_uzb_apostrophes(text)
+            text = mark_n_plus_g(text, "\ue032", "\ue033")
         elif key == ("tuk", L, C):
             text = self._latn_e_pre(text, ye=False)
         elif key == ("tat", C, L):
@@ -220,6 +233,10 @@ class Transliterator:
             if key == ("uzb", C, L):
                 text = self._uzb_cyrl_pre(text)
             text = self._cyrl_ye_pre(text, "", "", self._UZB_YE_PREV)
+            if self.target == T:
+                from turkicnlp.scripts.uzbek import mark_n_plus_g
+
+                text = mark_n_plus_g(text, "\ue032", "\ue033")
         elif key == ("tuk", C, L):
             # Turkmen: е word-initially / after a vowel or sign -> ýe
             text = self._cyrl_ye_pre(
@@ -237,6 +254,9 @@ class Transliterator:
             text = self._crh_cyrl_pre(text)
         elif key in {("kum", C, T), ("krc", C, T)}:
             text = self._kum_krc_cyrl_pre(text)
+            if self.lang == "kum":
+                text = self._KUM_N_G.sub(
+                    lambda m: "\ue033" if m.group().isupper() else "\ue032", text)
         out = self._transliterate_core(text)
         if any(ch in self._PUA_OUT for ch in out):
             out = "".join(self._PUA_OUT.get(ch, ch) for ch in out)
@@ -854,6 +874,32 @@ class Transliterator:
 # Arabic-script punctuation <-> Latin/Cyrillic punctuation.
 _ARAB_PUNCT_TO_LATIN = str.maketrans({"\u060c": ",", "\u061b": ";", "\u061f": "?"})
 _LATIN_PUNCT_TO_ARAB = str.maketrans({",": "\u060c", ";": "\u061b", "?": "\u061f"})
+
+# The letter for ñ. Many websites use another Cyrillic letter that looks alike.
+_NG_LETTERS = "\u04a3\u04a5\u04c8\u04ca"                       # ң ҥ ӈ ӊ
+_NG_LETTERS_UPPER = "\u04a2\u04a4\u04c7\u04c9"                 # Ң Ҥ Ӈ Ӊ
+_NG_ANY = re.compile(f"[{_NG_LETTERS}{_NG_LETTERS_UPPER}]")
+_NG_OF_LANG: dict[str, str] = {
+    **dict.fromkeys(("kaz", "kir", "tat", "bak", "tuk", "kaa", "uig", "nog", "kum", "krc",
+                     "tyv", "kjh"), "ңҢ"),
+    **dict.fromkeys(("sah", "alt"), "ҥҤ"),
+}
+
+
+def own_ng_letter(text: str, lang: str) -> str:
+    """Write ñ in Cyrillic text with the letter of the language.
+
+    ``ӊ`` and ``ӈ`` (common on Kyrgyz, Tuvan and Karakalpak websites) and ``ҥ``
+    become ``ң``; in Sakha and Altai all become ``ҥ``. The length stays the same.
+
+    >>> own_ng_letter("жаӊы", "kir"), own_ng_letter("саҥа", "sah")
+    ('жаңы', 'саҥа')
+    """
+    own = _NG_OF_LANG.get(lang)
+    if own is None:
+        return text
+    return _NG_ANY.sub(lambda m: own[1] if m.group() in _NG_LETTERS_UPPER else own[0], text)
+
 
 #: The 34 letters of the Common Turkic Alphabet (upper and lower case).
 CTS_ALPHABET: frozenset[str] = frozenset(
@@ -1797,7 +1843,7 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
         # Digraphs of the alphabet
         "аь": "ä", "Аь": "Ä", "оь": "ö", "Оь": "Ö", "уь": "ü", "Уь": "Ü",
         "гъ": "ğ", "Гъ": "Ğ", "гь": "h", "Гь": "H", "къ": "q", "Къ": "Q",
-        "нг": "ñ", "Нг": "Ñ",
+        "нг": "ñ", "Нг": "Ñ", "нгъ": "nğ", "Нгъ": "Nğ",   # n + гъ: болунгъан
         "щ": "şç", "Щ": "Şç",
         "ш": "ş", "Ш": "Ş", "ч": "ç", "Ч": "Ç",
         "ж": "c", "Ж": "C", "ц": "ts", "Ц": "Ts",
@@ -1817,6 +1863,7 @@ TRANSLITERATION_TABLES: dict[str, dict[str, str]] = {
     # Karachay-Balkar Cyrillic → CTS
     "krc_Cyrl_to_CTS": {
         # Digraphs of the alphabet; ң is written нг, in Karachay also нъ
+        "нгъ": "nğ", "Нгъ": "Nğ",   # n + гъ
         "гъ": "ğ", "Гъ": "Ğ", "къ": "q", "Къ": "Q",
         "нг": "ñ", "Нг": "Ñ", "нъ": "ñ", "Нъ": "Ñ",
         "дж": "c", "Дж": "C", "ў": "w", "Ў": "W",

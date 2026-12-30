@@ -6,6 +6,17 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
 
 ### Fixed
 
+- **Uzbek *ng* in the Common Turkic Alphabet.** It always became *ñ*: *Oʻzbekistonga* gave *Özbekistoña*. It now stays *ng*
+  where it is n + g: before *a e o u* (*-ga -gan -gacha*), in *-gina* and in *bugungi, keyingi, oldingi*, and in loans (*kongress*,
+  *ingliz*, *Vashington*). *dengiz*, *yangi*, *mening*, *kengash* keep *ñ*. The same holds for Cyrillic (*Ўзбекистонга*).
+- **Kumyk n + *гъ* and n + *г*:** since 0.6.5, *болунгъан* gave *boluñan* and *гёрюнген* *görüñen*; now *bolunğan*, *görüngen*.
+- **The letter *ӊ* (and *ӈ*) is read as *ң*.** Many Kyrgyz, Tuvan and Karakalpak websites write it; it was left as it was. In Sakha
+  and Altai, whose letter is *ҥ*, all of these are read as *ҥ*. The Apertium look-up accepts them, too.
+
+## 0.6.5
+
+### Fixed
+
 - **Nogai, Kumyk and Karachay-Balkar in the Common Turkic Alphabet.** Their digraphs were read letter by letter and *ё* and *ю*
   always became *yo* and *yu*: Nogai *коьрди* gave *kordi*, Kumyk *гёрдю* *gyordyu*. They now give *kördi* and *gördü*. New:
   *аь оь уь* → *ä ö ü*, *гъ* → *ğ*, *гь* → *h* (Kumyk), *къ* → *q*, *нъ* and *нг* → *ñ*, *дж* → *c*, *ў* → *w* (Karachay-Balkar).
@@ -15,6 +26,11 @@ All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI
   *кёрди* now gives *kördi*.
 - **Uyghur Latin text with *ë* is converted.** The letter of the 2008 standard (*këyin*) was left as it was in Arabic, Cyrillic and
   Common Turkic output; only *é* was known. In the test set of UD_Uyghur-UDT this affected 12 % of the words.
+
+## 0.6.4
+
+### Fixed
+
 - **The conditional keeps its mood.** Apertium's `gna_cond`, `gna_cnd` and `prc_cond` (kaz *келсе*, uzb *kelsa*) were mapped
   to `VerbForm=Conv` only. They are now `Mood=Cnd|VerbForm=Conv`, as in the Kazakh, Uyghur and Uzbek treebanks; Sakha
   `ger_cond` is `Mood=Cnd|VerbForm=Vnoun`.

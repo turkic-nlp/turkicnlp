@@ -12,6 +12,7 @@ from turkicnlp.scripts.transliterator import (
     CTS_EXTENSIONS,
     TRANSLITERATION_TABLES,
     Transliterator,
+    own_ng_letter,
 )
 
 L, C, A, T, R = (Script.LATIN, Script.CYRILLIC, Script.PERSO_ARABIC,
@@ -353,7 +354,9 @@ class TestCTSOutputAlphabet:
     # Kumyk: digraphs; ё ю after consonants, at the beginning, after vowels
     ("kum", "гёрдю", "gördü"), ("kum", "ГЁРДЮ", "GÖRDÜ"), ("kum", "тюнегюн", "tünegün"),
     ("kum", "чыкъды", "çıqdı"), ("kum", "школгъа", "şkolğa"), ("kum", "гьали", "hali"),
-    ("kum", "танга", "taña"), ("kum", "Уьч", "Üç"), ("kum", "уьюм", "üyüm"),
+    ("kum", "танга", "taña"), ("kum", "болунгъан", "bolunğan"), ("kum", "ГЮНГЕ", "GÜNGE"),
+    ("kum", "гёрюнген", "görüngen"), ("kum", "эртенги", "ertengi"), ("kum", "денгиз", "deñiz"),
+    ("kum", "генгеш", "geñeş"), ("kum", "Уьч", "Üç"), ("kum", "уьюм", "üyüm"),
     ("kum", "юрек", "yürek"), ("kum", "ёл", "yol"), ("kum", "ёкъ", "yoq"), ("kum", "къоюн", "qoyun"),
     # Karachay-Balkar: ё ю are plain vowels at the beginning, too
     ("krc", "кёрдю", "kördü"), ("krc", "юйюм", "üyüm"), ("krc", "Юч", "Üç"), ("krc", "ёзен", "özen"),
@@ -363,3 +366,68 @@ class TestCTSOutputAlphabet:
 ])
 def test_digraphs_and_yo_yu_to_cts(lang: str, cyrl: str, cts: str) -> None:
     assert tr(lang, C, T, cyrl) == cts
+
+
+# ---------------------------------------------------------------------------
+# Uzbek ng: ñ, or n + g
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("latn", "cyrl", "cts"), [
+    # n + g: endings with g
+    ("Oʻzbekistonga", "Ўзбекистонга", "Özbekistonga"),
+    ("OʻZBEKISTONGA", "ЎЗБЕКИСТОНГА", "ÖZBEKİSTONGA"),
+    ("menga", "менга", "menga"), ("qilingan", "қилинган", "qilingan"),
+    ("insongacha", "инсонгача", "insongaça"), ("osongina", "осонгина", "osongina"),
+    ("bugungi", "бугунги", "bugungi"), ("oldingi", "олдинги", "oldingi"),
+    # n + g: loans
+    ("Kongress", "Конгресс", "Kongress"), ("inglizcha", "инглизча", "inglizça"),
+    ("Vashington", "Вашингтон", "Vaşington"), ("Shengen", "Шенген", "Şengen"),
+    # ñ
+    ("dengiz", "денгиз", "deñiz"), ("yangi", "янги", "yañi"), ("mening", "менинг", "meniñ"),
+    ("koʻngil", "кўнгил", "köñil"), ("minglab", "минглаб", "miñlab"), ("anglash", "англаш", "añlaş"),
+    ("kengash", "кенгаш", "keñaş"), ("KENGASHI", "КЕНГАШИ", "KEÑAŞİ"), ("singari", "сингари", "siñari"),
+    ("oldingiz", "олдингиз", "oldiñiz"), ("kitobingizga", "китобингизга", "kitobiñizga"),
+    # both in one word, and ñ + g
+    ("yangilangan", "янгиланган", "yañilangan"), ("tongga", "тонгга", "toñga"),
+    ("soʻnggi", "сўнгги", "söñgi"), ("qoʻngʻiroq", "қўнғироқ", "qönğiroq"),
+])
+def test_uzbek_ng_to_cts(latn: str, cyrl: str, cts: str) -> None:
+    assert tr("uzb", L, T, latn) == cts
+    assert tr("uzb", C, T, cyrl) == cts
+
+
+@pytest.mark.parametrize(("latn", "cyrl"), [
+    ("Özbekistonga", "Ўзбекистонга"), ("yangi", "янги"), ("kongress", "конгресс"),
+])
+def test_uzbek_ng_stays_between_latin_and_cyrillic(latn: str, cyrl: str) -> None:
+    assert tr("uzb", L, C, latn) == cyrl
+    assert tr("uzb", C, L, cyrl) == latn
+
+
+# ---------------------------------------------------------------------------
+# ӊ, ӈ and ҥ for the letter of the language
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("lang", "tgt", "text", "expected"), [
+    ("kir", T, "жаӊы", "cañı"), ("kir", T, "ЖАӉЫ", "CAÑI"), ("kir", T, "жаӈы", "cañı"),
+    ("tyv", T, "чаӊгыс", "çañgıs"), ("kaa", T, "жаӊа", "caña"), ("kaa", L, "жаӊа", "jańa"),
+    ("kaz", L, "жаӊа", "jaña"), ("uig", T, "йеӊи", "yéñi"),
+    # Sakha and Altai write ҥ
+    ("sah", T, "саӊа", "saña"), ("sah", T, "саңа", "saña"), ("alt", T, "јаӊы", "cañı"),
+])
+def test_other_letters_for_ng(lang: str, tgt: Script, text: str, expected: str) -> None:
+    assert tr(lang, C, tgt, text) == expected
+
+
+def test_own_ng_letter() -> None:
+    assert own_ng_letter("жаӊы ЖАӉЫ", "kir") == "жаңы ЖАҢЫ"
+    assert own_ng_letter("саӊа", "sah") == "саҥа"
+    assert own_ng_letter("янги", "uzb") == "янги"
+
+
+def test_apertium_lookup_reads_other_ng_letters() -> None:
+    from turkicnlp.processors.morphology import ApertiumMorphProcessor
+
+    assert "жаңы" in ApertiumMorphProcessor(lang="kir")._lookup_variants("жаӊы")

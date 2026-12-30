@@ -37,7 +37,9 @@ Input may be in either alphabet: text in the 1995 spelling (`oʻ gʻ sh ch`) is 
 converted, so `Toshkent shahri` and `Toşkent şahri` both give `Тошкент шаҳри`. In 2026-spelled
 text, `sh` is separate s + h (`Ishoq` → `Исҳоқ`); `sʼh` is always s + h. When a word gives no
 clue, the rest of the text decides.
-`ng` and the tutuq apostrophe are unchanged.
+`ng` and the tutuq apostrophe are unchanged between Latin and Cyrillic. In the Common Turkic Alphabet, `ng` is
+`ñ` where it is one sound (`dengiz` → `deñiz`) and stays `ng` where it is n + g (`Oʻzbekistonga` → `Özbekistonga`,
+`bugungi`, `kongress`). The rule goes by the letters around it and short word lists, so a rare word can be wrong.
 
 Use the same alphabet with `Pipeline("uzb")`, `MorphemeTokenizer(lang="uzb")`, ASR,
 and Uzbek translation output. Existing pretrained models and lexical resources retain their
@@ -111,6 +113,9 @@ t = Transliterator("tuk", Script.LATIN, Script.COMMON_TURKIC)
 print(t.transliterate("Türkmen dili baýdyr"))
 # → Türkmen dili baydır
 ```
+
+The letter for *ñ* is read in all its Cyrillic forms: many Kyrgyz, Tuvan and Karakalpak websites write `ӊ` or `ӈ` for
+`ң`, and both give `ñ` (`жаӊы` → `cañı`).
 
 ### Old Turkic Runic Script
 

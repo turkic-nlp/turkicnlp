@@ -17,7 +17,7 @@ from typing import Optional
 from turkicnlp.models.document import Document
 from turkicnlp.processors.base import Processor
 from turkicnlp.scripts import Script, get_script_config
-from turkicnlp.scripts.transliterator import Transliterator
+from turkicnlp.scripts.transliterator import Transliterator, own_ng_letter
 
 
 # Languages whose orthography separates suffixes of proper names with an
@@ -293,7 +293,8 @@ class ApertiumMorphProcessor(Processor):
         normalized = re.sub(r"'+", "'", normalized)
         if normalized.endswith("'") and len(normalized) > 1:
             normalized = normalized.rstrip("'")
-        return normalized
+        # ӊ for ң, as on many Kyrgyz and Tuvan websites
+        return own_ng_letter(normalized, self.lang)
 
     def _normalize_hyphens(self, text: str) -> str:
         return "".join("-" if ch in self._HYPHEN_CHARS else ch for ch in text)

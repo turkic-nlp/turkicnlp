@@ -138,6 +138,87 @@ def to_model(text: str, apostrophe: str = "'") -> str:
     return "".join(out)
 
 
+# ---------------------------------------------------------------------------
+# ng: the sound ñ, or n + g?
+# ---------------------------------------------------------------------------
+# Uzbek writes both as ng (нг): dengiz "sea" has ñ, Özbekistonga "to Uzbekistan"
+# is Özbekiston + ga. The Common Turkic Alphabet has a letter for the first one.
+
+# Cyrillic words are compared in this one-to-one Latin form.
+_NG_KEY = str.maketrans(
+    "абвгдеёжзийклмнопрстуфхцчшъьэюяўқғҳ", "abvgdeojziyklmnoprstufxsçş''euaöqğh"
+)
+# Loanwords with n + g in the stem. Final -ing: common nouns of the news only,
+# since native words end in ñ (mening, keling).
+_NG_LOANS = re.compile(
+    r"(?:angl(?:iya|ia|iy|ik|iç|o)|ingl[ie]|bangladeş|vengr|kongr|gangr|mangrov|ingred|angren"
+    r"|lingv|bilingv|angidrid|ingibit|(?:men|lar|far)ingit|jahongir|[gx]onkong|hongkong"
+    r"|[vw]aşingt|[vw]ellingt|livingst"
+    r"|(?:mit|reyt|market|tren|monitor|xold|hold|park|liz|kast|brif|klir|konsalt|skrin"
+    r"|sterl|vik|rom|şop|kemp|press|boks|kikboks|injinir)ing)"
+)
+# Stems with ñ before a vowel other than i.
+_NG_NASAL = re.compile(
+    r"(?:keng(?=a(?:y|ş|sh))|engak|singar(?=i|$)|jangar|jangal|jingal|çangal|çangar|ingala|mingaş"
+    r"|mingo|mungay|jangov|jangu|rango$|tongot|ungur)"
+)
+# -gi "of (a time)": bugungi, keyingi, oldingi, ertangi, şunaqangi.
+_NG_GI = re.compile(r"(?:[kg]un|tun|oldin|keyin|burun|ertan|naqan|qaçon)$")
+# Letters and the private-use placeholders of the transliterator.
+_NG_WORD = re.compile("(?:[^\\W\\d_]|[\ue000-\ue0ff])+")
+
+
+def n_plus_g(word: str) -> list[int]:
+    """Positions of the ``g`` of every ``ng`` (``нг``) in *word* that is n + g, not ñ.
+
+    Before *a e o u* it is n + g (the endings *-ga -gan -gaça -guncha*, loans such
+    as *Kongo*) except in a few stems (*kengaş*, *singari*). Before *i* it is ñ
+    (*yangi*, *köngil*, *-ingiz*) except in *-gina*, *-gin* and the *-gi* of
+    time words (*bugungi*). Elsewhere it is ñ (*mening*, *minglab*) except in
+    loans (*kongress*, *ingliz*).
+
+    >>> n_plus_g("özbekistonga"), n_plus_g("dengiz"), n_plus_g("бугунги")
+    ([10], [], [5])
+    """
+    key = word.lower().translate(_NG_KEY)
+    if len(key) != len(word):                        # İ and similar
+        return []
+    loan, nasal = _NG_LOANS.match(key), _NG_NASAL.match(key)
+    found: list[int] = []
+    i = key.find("ng")
+    while i >= 0:
+        rest = key[i + 2:]
+        if loan and i < loan.end():
+            split = True
+        elif nasal and i < nasal.end():
+            split = False
+        elif rest[:1] in ("a", "e", "o", "u", "ö"):
+            split = True
+        elif rest[:1] == "i" and rest[1:2] != "z":
+            split = rest.startswith("ina") or rest == "in" or bool(_NG_GI.search(key[: i + 1]))
+        else:
+            split = False
+        if split:
+            found.append(i + 1)
+        i = key.find("ng", i + 2)
+    return found
+
+
+def mark_n_plus_g(text: str, lower: str, upper: str) -> str:
+    """Replace the ``g`` / ``г`` of every n + g by *lower* or *upper* (by its case)."""
+    def word(m: re.Match) -> str:
+        w = m.group()
+        positions = n_plus_g(w)
+        if not positions:
+            return w
+        chars = list(w)
+        for i in positions:
+            chars[i] = upper if chars[i].isupper() else lower
+        return "".join(chars)
+
+    return _NG_WORD.sub(word, text)
+
+
 def is_latin_target(lang: Optional[str], script: Optional[str] = None) -> bool:
     """Whether a target given as code/name (+ script) is Uzbek in Latin script.
 
