@@ -14,6 +14,7 @@
 | Morphology and lemmatization | [morphology.md](morphology.md) |
 | Morpheme tokenizer (`MorphemeTokenizer`) | [morpheme-tokenizer.md](morpheme-tokenizer.md) |
 | Subword tokenization (`sp_tokenize`) | [sp-tokenize.md](sp-tokenize.md) |
+| Named entities (`ner`) and links to Wikidata (`nel`) | [ner-linking.md](ner-linking.md) |
 | POS tagger and dependency parser (Glot500) | [pos-parsing.md](pos-parsing.md) |
 | Stanza models, mixing backends | [stanza.md](stanza.md) |
 | Scripts and transliteration | [scripts-transliteration.md](scripts-transliteration.md) |
@@ -30,9 +31,10 @@
 - **Script-aware from the ground up** — Latin, Cyrillic, Perso-Arabic, Old Turkic Runic
 - **Automatic script detection** and bidirectional transliteration
 - **[Apertium FST morphology](https://wiki.apertium.org/wiki/Turkic_languages)** for 20 Turkic languages via `pyhfst` (no system install)
-- **Stanza/UD integration** — pretrained tokenization, POS tagging, lemmatization and dependency parsing via [Stanza](https://stanfordnlp.github.io/stanza/) models trained on [Universal Dependencies](https://universaldependencies.org/) treebanks (9 languages, 5 of them custom-trained), plus NER for Turkish and Kazakh
+- **Stanza/UD integration** — pretrained tokenization, POS tagging, lemmatization and dependency parsing via [Stanza](https://stanfordnlp.github.io/stanza/) models trained on [Universal Dependencies](https://universaldependencies.org/) treebanks (9 languages, 5 of them custom-trained), plus another NER model for Turkish and Kazakh
 - **Morpheme segmentation (`MorphemeTokenizer`)** — splits words into labelled morphemes by combining Apertium and the neural analyzer (22 languages; 89% exact segmentation on a 483-word test set in 20 of them, measured with version 0.5.0)
 - **Morpheme-aware subword tokenization (`sp_tokenize`)** — SentencePiece over morpheme-segmented text, for training language models (no pretrained models yet)
+- **Named entities and entity linking** — people, places, organisations, events and other names in 21 languages with one mmBERT model, linked to Wikidata through TurkicLex ([details](ner-linking.md))
 - **NLLB embeddings + translation backend** — sentence/document vectors and MT via [NLLB-200](https://huggingface.co/facebook/nllb-200-distilled-600M) (11 Turkic languages)
 - **Language identification (`LanguageDetection`, GlotLID model)** — fastText-based LID with 1,000+ language labels
 - **Speech recognition (`SpeechRecognizer`)** — speech-to-text for 20 Turkic languages via Meta's [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr), with output in TurkicNLP scripts and a speech → text → analysis pipeline

@@ -5,7 +5,7 @@
 For a local model with vLLM or Ollama, OpenAI, Claude, or a Hugging Face model.
 
 Five processors (six backends) can use a large language model, for **all 24 languages** — including
-tasks for which a language has no trained model, such as NER in Khakas, Tuvan or Nogai. The toolkit sends the request, so you
+tasks for which a language has no trained model, such as sentiment or spelling correction. The toolkit sends the request, so you
 only say *which* LLM to use: a server URL plus an API key, or a local Hugging Face model id. The OpenAI-style
 API is spoken by OpenAI, Azure OpenAI, vLLM, Ollama, llama.cpp, LM Studio, OpenRouter and others; Claude is
 supported through Anthropic's OpenAI-compatible endpoint. No extra package is needed for the API case.

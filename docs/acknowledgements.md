@@ -43,6 +43,12 @@ The Stanza models are trained on [Universal Dependencies](https://universaldepen
 **Kazakh NER (KazNERD)**
 > Rustem Yeshpanov, Yerbolat Khassanov, and Huseyin Atakan Varol (ISSAI, Nazarbayev University). *KazNERD: Kazakh Named Entity Recognition Dataset*. LREC 2022. [[paper]](https://aclanthology.org/2022.lrec-1.44)
 
+## mmBERT
+
+The name model ([details](ner-linking.md)) is a further trained mmBERT-base (MIT licence).
+
+> Marc Marone, Orion Weller, William Fleshman, Eugene Yang, Dawn Lawrie, and Benjamin Van Durme. *mmBERT: A Modern Multilingual Encoder with Annealed Language Learning*. 2025. [[paper]](https://arxiv.org/abs/2509.06888)
+
 ## Glot500
 
 The multilingual Glot500 model serves as the frozen backbone for TurkicNLP's neural POS/DepParse and Morph analyzer models.

@@ -32,6 +32,7 @@ PROCESSOR_ORDER: list[str] = [
     "lexicon",
     "depparse",
     "ner",
+    "nel",
     "embeddings",
     "sentiment",
     "transliterate_back",
@@ -42,13 +43,13 @@ PROCESSOR_ORDER: list[str] = [
 # default: they download large models or need optional extras. Request them
 # explicitly, e.g. ``Pipeline("kaz", processors=["tokenize", "translate"])``.
 OPTIONAL_PROCESSORS: frozenset[str] = frozenset(
-    {"asr", "translate", "embeddings", "sentiment", "sp_tokenize", "spellcheck", "lexicon"}
+    {"asr", "translate", "embeddings", "sentiment", "sp_tokenize", "spellcheck", "lexicon", "nel"}
 )
 
 # Backends that work for some languages only. They are never picked for a language whose
 # catalog entry doesn't list them.
 LANGUAGE_BACKENDS: frozenset[str] = frozenset(
-    {"stanza", "multilingual_glot500_model", "multilingual_glot500_morph"}
+    {"stanza", "multilingual_glot500_model", "multilingual_glot500_morph", "mmbert", "wikidata"}
 )
 
 # Processors that check their lemmas against the TurkicLex lexicon.
@@ -81,7 +82,8 @@ def default_processors(proc_catalog: dict) -> list[str]:
     """Processors loaded when the user does not name any.
 
     Takes the processors the catalog lists for the language/script, drops the
-    optional heavy ones (:data:`OPTIONAL_PROCESSORS`) and, when both an Apertium
+    optional heavy ones (:data:`OPTIONAL_PROCESSORS`, and entries that the catalog marks
+    with ``"on_request": true``) and, when both an Apertium
     ``morph`` and the neural ``morph_neural`` analyser exist, keeps only
     ``morph`` (also dropping ``feats``/``lemma`` when they come from the
     same Glot500 morph model). A processor is kept only when the backend the catalog names for
@@ -89,7 +91,10 @@ def default_processors(proc_catalog: dict) -> list[str]:
     """
     from turkicnlp.resources.registry import ProcessorRegistry
 
-    names = [p for p in proc_catalog if p not in OPTIONAL_PROCESSORS]
+    names = [
+        p for p, info in proc_catalog.items()
+        if p not in OPTIONAL_PROCESSORS and not (isinstance(info, dict) and info.get("on_request"))
+    ]
     if "morph" in names:
         # The Apertium analyser and the Glot500 morph model provide the same
         # fields; running both would mix two analyses per word.
@@ -858,7 +863,10 @@ def _restore_original(doc: Document, original: str, reverse: Optional[Transliter
                 for old, new in sent.corrections
             ]
         for ent in sent.entities:
-            if ent.words and ent.words[0].start_char is not None and ent.words[-1].end_char is not None:
+            if ent._source is not None:
+                ent.start_char, ent.end_char = ent._source
+                ent.text = original[ent.start_char:ent.end_char]
+            elif ent.words and ent.words[0].start_char is not None and ent.words[-1].end_char is not None:
                 ent.start_char = ent.words[0].start_char
                 ent.end_char = ent.words[-1].end_char
                 ent.text = original[ent.start_char:ent.end_char]

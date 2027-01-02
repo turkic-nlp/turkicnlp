@@ -120,6 +120,11 @@ class Span:
         start_char: Character offset start.
         end_char: Character offset end.
         words: References to constituent :class:`Word` objects.
+        wikidata: Wikidata number of the entity (``Q200881``), set by the ``nel`` processor.
+            ``None`` if the name could not be linked.
+        name: Name of the linked entity, usually in English.
+        description: Short description of the linked entity.
+        score: Probability of the link, 0 to 1.
     """
 
     text: str
@@ -127,6 +132,12 @@ class Span:
     start_char: int
     end_char: int
     words: list[Word] = field(default_factory=list)
+    wikidata: Optional[str] = None
+    name: Optional[str] = None
+    description: Optional[str] = None
+    score: Optional[float] = None
+    # Place in the input, if the name was found there and not in the transliterated text
+    _source: Optional[tuple[int, int]] = field(default=None, repr=False, compare=False)
 
 
 @dataclass
@@ -260,9 +271,7 @@ class Document:
                         for t in s.tokens
                     ],
                     "entities": [
-                        {"text": e.text, "type": e.type,
-                         "start_char": e.start_char, "end_char": e.end_char}
-                        for e in s.entities
+                        _entity_dict(e) for e in s.entities
                     ],
                     "sentiment": s.sentiment,
                     "translation": s.translation,
@@ -272,6 +281,13 @@ class Document:
                 for s, words in zip(self.sentences, sentences)
             ],
         }
+
+
+def _entity_dict(e: Span) -> dict:
+    out = {"text": e.text, "type": e.type, "start_char": e.start_char, "end_char": e.end_char}
+    if e.wikidata is not None:
+        out.update(wikidata=e.wikidata, name=e.name, description=e.description, score=e.score)
+    return out
 
 
 def _word_dict(w: Word) -> dict:

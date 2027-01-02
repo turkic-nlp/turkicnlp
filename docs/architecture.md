@@ -14,7 +14,7 @@ Pipeline("tur", processors=["tokenize", "morph", "pos", "ner", "depparse"])
     ├── tokenize         → sentences, tokens, words
     ├── morph (Apertium) → lemma, pos, feats
     ├── pos (Stanza)     → UPOS, XPOS, feats (owns these fields)
-    ├── ner (Stanza)     → BIO tags and entity spans
+    ├── ner (mmBERT)     → BIO tags and entity spans
     └── depparse         → head, deprel
     │
     ▼
@@ -67,7 +67,8 @@ as `<name>_<option>=...` (e.g. `translate_tgt_lang="eng"`). Dependencies are add
 | `lemma` | `stanza`, `multilingual_glot500_morph`, `dictionary` ([TurkicLex](lexicon.md)) | lemma | ✓ |
 | `lexicon` | `turkiclex` | `word.entries`: dictionary entries of every word | – |
 | `depparse` | `stanza`, `multilingual_glot500_model` | head, deprel | ✓ |
-| `ner` | `stanza` (tur, kaz), `llm` (all) | BIO tags, entity spans | ✓ (`stanza`) |
+| [`ner`](ner-linking.md) | `mmbert` (21 languages), `stanza` (tur, kaz), `llm` (all) | BIO tags, entity spans | ✓ for tur and kaz |
+| [`nel`](ner-linking.md) | `wikidata` (21 languages) | Wikidata number, name and description of every entity | – |
 | `embeddings` | `nllb` | sentence/document vectors | – |
 | `translate` | `nllb`, `llm` | sentence/document translation | – |
 | `sentiment` | `llm` | sentence sentiment label | – |
@@ -125,7 +126,9 @@ stay in the script of the models (Latin and Perso-Arabic).
 │       └── ...
 ├── multilingual/
 │   ├── multilingual_pos_depparse_glot500.pt  ← POS/DepParse checkpoint
-│   └── multilingual_morph_glot500.pt         ← Morph analyzer checkpoint
+│   ├── multilingual_morph_glot500.pt         ← Morph analyzer checkpoint
+│   ├── turkic-news-ner-mmbert-v0.1.0/        ← names, shared by 21 languages
+│   └── turkic-news-linker-v0.1.0/            ← entity linker and its knowledge base (CC BY-SA 4.0)
 ├── huggingface/
 │   ├── cis-lmu--glot500-base/            ← Shared Glot500 backbone
 │   │   ├── config.json
@@ -175,6 +178,6 @@ or pass `model_dir` to both `turkicnlp.download()` and `Pipeline`.
 | `TURKICNLP_LEXICON=off` | processors don't use the [lexicon](lexicon.md) |
 | `TURKICNLP_LLM_MODEL`, `TURKICNLP_LLM_BASE_URL`, `TURKICNLP_LLM_API_KEY` | defaults of the [LLM backend](llm.md) |
 
-`use_gpu=True` in `Pipeline` runs Stanza, Glot500 and NLLB on a GPU (Glot500 and NLLB also on Apple's `mps`).
+`use_gpu=True` in `Pipeline` runs Stanza, Glot500, mmBERT and NLLB on a GPU (all but Stanza also on Apple's `mps`).
 
 `nlp.license_info` gives the licence of every component of a pipeline.

@@ -90,6 +90,7 @@ def _download(
     stanza_checked: set[str] = set()
     stanza_custom_checked: set[str] = set()
     hf_checked: set[str] = set()
+    shared_checked: set[str] = set()
 
     for scr in scripts_to_download:
         proc_data = processors_section.get(scr, {})
@@ -173,6 +174,14 @@ def _download(
                         logging.getLogger(__name__).warning(
                             "Morph analyzer checkpoint not available: %s", exc
                         )
+                    continue
+                elif backend_type in ("mmbert_ner", "entity_linker"):
+                    # Shared by all languages: downloaded once.
+                    from turkicnlp.entities.files import ensure_archive
+
+                    if backend_type not in shared_checked:
+                        ensure_archive("ner" if backend_type == "mmbert_ner" else "nel", force=force)
+                        shared_checked.add(backend_type)
                     continue
                 elif backend_type == "omniasr":
                     # Large (gigabytes): fetched when the model is first loaded.

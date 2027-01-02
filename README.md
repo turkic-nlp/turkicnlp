@@ -46,7 +46,8 @@
 | [Morphology and lemmatizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morphology.md) | lemma, part of speech and features with Apertium, Stanza, Glot500 or the lexicon | 22 (lemmas: 24) |
 | [Morpheme tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/morpheme-tokenizer.md) | splits words into labelled morphemes: *ev-ler-in-den* | 22 |
 | [Subword tokenizer](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/sp-tokenize.md) | SentencePiece over morphemes, for training language models; bring your own model | 22 |
-| [Tagger, parser, NER](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/stanza.md) | Stanza models trained on Universal Dependencies treebanks | 9 (NER: 2) |
+| [Named entities and entity linking](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/ner-linking.md) | finds people, places, organisations and events and links them to Wikidata, across spellings and scripts | 21 |
+| [Tagger and parser](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/stanza.md) | Stanza models trained on Universal Dependencies treebanks; also NER for 2 languages | 9 |
 | [Multilingual tagger and parser](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/pos-parsing.md) | one Glot500 model for many languages | 15 |
 | [Scripts and transliteration](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/scripts-transliteration.md) | script detection, Latin, Cyrillic, Perso-Arabic, Old Turkic runes, Common Turkic Alphabet | 24 |
 | [Language identification](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/language-identification.md) | GlotLID | 1,000+ labels |
@@ -90,6 +91,14 @@ entry.lemma, entry.upos                               # ('кітап', 'NOUN')
 [t.word for t in entry.translations("eng")]           # ['book', 'books']
 ```
 
+Find out who and what a text is about, with Wikidata numbers that are the same in every language and script:
+
+```python
+nlp = turkicnlp.Pipeline("kaz", processors=["ner", "nel"])
+for e in nlp("Тоқаев Анкараға барды.").entities:
+    print(e.text, e.type, e.wikidata, e.name)         # Тоқаев PER Q200881 Kassym-Jomart Tokayev ...
+```
+
 `Pipeline`, `Document`, `Sentence` and `Word` work like in [Stanza](https://stanfordnlp.github.io/stanza/). More:
 [quick start](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/quickstart.md), [all documentation](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/README.md), [notebooks](https://github.com/turkic-nlp/turkic-nlp-code-samples).
 
@@ -125,6 +134,7 @@ part of the pip package. `nlp.license_info` lists what a pipeline uses.
 - **Stanza models**: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) — managed by Stanza's own download mechanism
 - **Apertium FST data**: [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.html) — downloaded separately at runtime, never bundled in the pip package
 - **TurkicLex lexicon**: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) — two add-ons under GPL-3.0 and CC BY-NC-SA 4.0 are downloaded only on request ([details](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/lexicon.md#layers-and-licences))
+- **Names and entity linking**: the model [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) (based on [mmBERT](https://huggingface.co/jhu-clsp/mmBERT-base), MIT), its knowledge base [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (from TurkicLex)
 - **Omnilingual ASR models and code**: [Apache License 2.0](https://github.com/facebookresearch/omnilingual-asr/blob/main/LICENSE) — downloaded from Hugging Face at runtime
 - **NLLB-200 model weights/tokenizer**: [CC-BY-NC-4.0](https://creativecommons.org/licenses/by-nc/4.0/) — downloaded from Hugging Face at runtime and reused from `~/.turkicnlp/models/huggingface/` (non-commercial license terms apply)
 
@@ -147,5 +157,5 @@ good first issues). Questions are welcome on [Discord](https://discord.gg/CeVTbG
 
 ## Acknowledgements
 
-TurkicNLP builds on Stanza, Apertium, Universal Dependencies, Glot500, GlotLID, NLLB, Omnilingual ASR, Wiktextract,
+TurkicNLP builds on Stanza, Apertium, Universal Dependencies, Glot500, mmBERT, GlotLID, NLLB, Omnilingual ASR, Wiktextract,
 UniMorph and many other projects. [Names, papers and links](https://github.com/turkic-nlp/turkicnlp/blob/main/docs/acknowledgements.md).

@@ -44,7 +44,8 @@ Finished items are removed; [CHANGELOG.md](CHANGELOG.md) lists what each version
 | Morpheme segmentation | Hybrid Apertium + neural `MorphemeTokenizer` for 22 languages (89% exact segmentation on a 483-word, 20-language test set) |
 | Subword tokenization | `sp_tokenize`: SentencePiece with morpheme pre-segmentation (models not yet trained/released) |
 | POS / dependencies | Stanza (official + custom) and multilingual Glot500 parser (10 trained + 5 zero-shot languages) |
-| NER | Stanza for Turkish and Kazakh; LLM backend for all languages |
+| NER | mmBERT model for 21 languages; Stanza for Turkish and Kazakh; LLM backend for all languages |
+| Entity linking | `nel`: names to Wikidata for 21 languages, knowledge base from TurkicLex |
 | Language ID | GlotLID, restricted to Turkic labels by default |
 | Translation / embeddings | NLLB-200 (600M), 11 languages |
 | Speech | Omnilingual ASR (`SpeechRecognizer`), 20 languages |
@@ -100,7 +101,7 @@ Finished items are removed; [CHANGELOG.md](CHANGELOG.md) lists what each version
 
 ## 6. Syntax and semantics
 
-- [ ] **Multilingual NER beyond tur/kaz.** Put a head on the Glot500 backbone, trained on WikiANN (silver) plus gold sets: KazNERD, KyrgyzNER, Uzbek NER, the Uyghur NER dataset and Turkish Starlang. Target languages are az, kk, ky, uz, ug, tt, ba, tk, cv and tr. **M**
+- [ ] **Better names.** The model of 0.7.0 covers 21 languages but was trained and tested on articles annotated by LLMs. Needed: test sets marked by people for more languages than Turkish, Kazakh and Kyrgyz; more organisations and events; names outside the news; links that tell a city from the province of the same name. **M**
 - [ ] **Stanza models from silver UD data.** Retrain aze/tat/bak from `generated-ud-data` with the same recipe as the uzb/tuk parsers, and report gold-test scores where they exist. **M**
 - [ ] **Turkmen UD treebank.** Once `UD_Turkmen-TUD` is accepted into UD, switch the Turkmen parser to it (see 15). **M**
 - [ ] **Unified multi-task parser.** Build one checkpoint for POS + dependencies across 8+ languages, frozen backbone with script adapters (plan in `train-unified-models`). Compare NLLB-encoder vs Glot500 backbones. **L**

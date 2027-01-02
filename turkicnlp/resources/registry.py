@@ -243,6 +243,13 @@ def _register_builtins() -> None:
     ProcessorRegistry.register("ner", "stanza", StanzaNERProcessor)
     ProcessorRegistry.register("ner", "neural", StanzaNERProcessor)     # older name
 
+    # One mmBERT model for 21 languages, and links from names to Wikidata
+    from turkicnlp.processors.entity_linker import EntityLinkingProcessor
+    from turkicnlp.processors.mmbert_ner import MmBertNERProcessor
+
+    ProcessorRegistry.register("ner", "mmbert", MmBertNERProcessor)
+    ProcessorRegistry.register("nel", "wikidata", EntityLinkingProcessor)
+
     # Multilingual Glot500 backends
     from turkicnlp.processors.multilingual_backend import (
         MultilingualDepParser,

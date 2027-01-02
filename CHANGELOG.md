@@ -2,7 +2,22 @@
 
 All notable changes to TurkicNLP. Versions follow the numbers published on [PyPI](https://pypi.org/project/turkicnlp/).
 
-## Unreleased
+## 0.7.0
+
+### Added
+
+- **Named entity recognition for 21 languages** with one mmBERT model: `Pipeline("kir", processors=["ner"])`. People, places,
+  organisations, events and other names, in all scripts of the languages.
+- **Entity linking, `nel`:** every name gets its Wikidata number, name and description, the same for all spellings, scripts and
+  languages: *Тоқаевтың*, *Tokayev* and *Toqayev* are `Q200881`. 3.3 million entities from TurkicLex.
+  `turkicnlp.entities.EntityLinker` looks up single names. [Documentation](docs/ner-linking.md)
+
+### Changed
+
+- **Turkish and Kazakh names come from the new model by default.** On Turkish newspaper and Wikipedia texts F1 rises from 67 to 87. Its types
+  are `PER`, `LOC`, `ORG`, `EVENT` and `MISC`. The Stanza models, with the 25 types of KazNERD for Kazakh, are still there: `ner_backend="stanza"`.
+
+## 0.6.6
 
 ### Fixed
 

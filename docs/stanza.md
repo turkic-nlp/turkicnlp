@@ -2,6 +2,8 @@
 
 [← Documentation](README.md)
 
+For names, `ner` uses [one model for 21 languages](ner-linking.md) by default; `ner_backend="stanza"` selects the Turkish and Kazakh ones below.
+
 ## Using the Stanza Backend
 
 ```python

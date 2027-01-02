@@ -46,11 +46,11 @@ def test_language_table_matches_the_catalog():
     rows = {}
     for line in (ROOT / "docs" / "languages.md").read_text(encoding="utf-8").splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 13 and cells[1].startswith("`"):
+        if len(cells) == 14 and cells[1].startswith("`"):
             rows[cells[1].strip("`")] = cells
     assert rows.keys() == catalog.keys()
     for lang, info in catalog.items():
-        _, _, scripts, tok, morph, pos, lemma, dep, ner, emb, tra, asr, lex = rows[lang]
+        _, _, scripts, tok, morph, pos, lemma, dep, ner, nel, emb, tra, asr, lex = rows[lang]
         assert set(scripts.split(", ")) == set(info["scripts"]["available"]), lang
         procs = next(iter(info["processors"].values()))
 
@@ -65,6 +65,7 @@ def test_language_table_matches_the_catalog():
         assert ("◆" in morph, "◈" in morph) == ("morph" in procs, "morph_neural" in procs), lang
         assert ("★" in emb, "★" in tra, "◎" in asr) == (
             "embeddings" in procs, "translate" in procs, "asr" in procs), lang
+        assert ("◉" in ner, "◉" in nel) == ("mmbert_ner" in types("ner"), "nel" in procs), lang
         assert "▣" in lex and "lexicon" in info, lang
 
 

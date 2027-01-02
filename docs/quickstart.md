@@ -24,9 +24,9 @@ print(doc.to_conllu())
 ```
 
 `turkicnlp.Pipeline("kaz")` without `processors=` loads the default set for the language: the tokenizer and the
-morphology, POS, lemma, feature, parsing and NER processors listed in the catalog (Apertium morphology is preferred
+morphology, POS, lemma, feature, parsing and (for Turkish and Kazakh) NER processors listed in the catalog (Apertium morphology is preferred
 over the neural analyzer when both exist). Processors that download large models —
-`translate`, `embeddings`, `sp_tokenize`, `asr` — and `lexicon`, `sentiment` and `spellcheck` are loaded only when you
+`translate`, `embeddings`, `sp_tokenize`, `asr`, `nel`, and `ner` for the other languages — and `lexicon`, `sentiment` and `spellcheck` are loaded only when you
 name them. See
 [Processors and backends](architecture.md#processors-and-backends) for all names.
 
@@ -37,7 +37,7 @@ word = doc.words[1]
 word.text, word.lemma, word.upos, word.feats       # morphology
 word.head, word.deprel                             # dependency tree, head 0 is the root
 word.start_char, word.end_char                     # position in the input text
-doc.entities                                       # names, with .text and .type
+doc.entities                                       # names, with .text and .type; with "nel" also .wikidata and .name
 doc.to_dict(full=True)                             # everything but embeddings, e.g. for JSON
 ```
 
