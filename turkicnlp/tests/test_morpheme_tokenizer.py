@@ -418,6 +418,7 @@ class TestSuffixTableCoverage:
 
 
 def test_morpheme_tokenizer_fetches_the_transducer(tmp_path, monkeypatch):
+    pytest.importorskip("pyhfst")
     data = Path(__file__).parent / "data" / "tiny.automorf.hfst"
     asked = []
 

@@ -101,6 +101,19 @@ Limits:
   persons have none.
 - A city and the province of the same name can be confused, and a street can be taken for a village.
 
+## Training data
+
+The dataset is public: [turkicnlp/turkic-ner](https://huggingface.co/datasets/turkicnlp/turkic-ner). It has annotations, article links and a script that rebuilds the texts from the
+Wayback Machine, because the texts belong to the news sites. [turkicnlp/turkic-news-topics](https://huggingface.co/datasets/turkicnlp/turkic-news-topics) has the topics of the same articles.
+
+| | train | dev | test | all |
+|---|---:|---:|---:|---:|
+| articles | 7,945 | 810 | 2,654 | 11,409 |
+| names | 84,888 | 8,461 | 29,390 | 122,739 |
+
+400 training articles per language, fewer for Nogai (383), Altai (230) and Gagauz (132). Places 52,444, people 30,064, organisations 27,500, other 8,406, events 4,325; 60 % of the
+names are linked, to 10,379 different entities. For the names, the scores above include two more test articles that have no links.
+
 ## How it works
 
 `ner` is mmBERT-base, trained on 7,945 news articles whose names were marked by three large language models (two of three had to agree). It reads the
